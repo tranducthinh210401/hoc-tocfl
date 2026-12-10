@@ -4490,7 +4490,17 @@ function playWord(han, btn, opts){
     currentAudio = a; currentBtn = btn;
     a.addEventListener('playing', () => { if(currentAudio === a){ btn.disabled = false; btn.classList.add('playing'); } });
     a.addEventListener('ended', () => { if(currentAudio !== a) return; btn.classList.remove('playing'); btn.disabled = false; if(opts.onEnd) opts.onEnd(); });
-    a.play().catch(() => { if(currentAudio === a){ btn.classList.remove('playing'); btn.disabled = false; } });
+    /* file ghi âm lỗi/không phát được → tự chuyển sang giọng đọc máy thay vì im lặng */
+    let started = false, fell = false;
+    const fallback = () => { if(fell || currentAudio !== a) return; fell = true; try{ a.pause(); }catch(e){} btn.classList.remove('playing'); btn.disabled = false; playWordTTS(han, btn, opts); };
+    a.addEventListener('playing', () => { started = true; });
+    a.addEventListener('error', fallback);
+    a.play().catch(err => {
+      if(currentAudio !== a) return;
+      if(err && err.name === 'NotAllowedError'){ btn.classList.remove('playing'); btn.disabled = false; return; }
+      fallback();
+    });
+    setTimeout(() => { if(!started && currentAudio === a) fallback(); }, 3500);
     return;
   }
   return playWordTTS(han, btn, opts);
