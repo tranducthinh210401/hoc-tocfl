@@ -4296,6 +4296,9 @@ function shuffleArr(a){ for(let k=a.length-1;k>0;k--){ const j=Math.floor(Math.r
 
 /* ============ Phát âm dùng chung ============ */
 let currentAudio = null, currentBtn = null, ttsDown = false;
+/* iPad/iPhone (iPadOS tự xưng là Macintosh nên phải xét thêm cảm ứng): Safari chỉ cho phát tiếng ngay trong lúc bấm,
+   nên không chờ Google Dịch lỗi rồi mới đổi giọng (lúc đó đã bị chặn, im lặng) mà dùng luôn file ghi âm / giọng của máy. */
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 /* Giọng đọc: ưu tiên Google Dịch; nếu Google chặn / lỗi / quá chậm thì tự chuyển sang giọng có sẵn của trình duyệt (speechSynthesis, không cần mạng) */
 try{ if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } }catch(e){}
 function zhVoice(){
@@ -4303,7 +4306,7 @@ function zhVoice(){
   try{
     const v = speechSynthesis.getVoices().filter(x => /^zh[-_]?TW$/i.test(x.lang) || /Meijia|Mei-Jia|Hanhan|HsiaoChen|HsiaoYu|YunJhe|Yating|Zhiwei/i.test(x.name));
     const pick = f => v.find(f);
-    return pick(x => /enhanced|premium|natural|neural/i.test(x.name) && /^zh[-_]?TW$/i.test(x.lang)) || pick(x => /^zh[-_]?TW$/i.test(x.lang)) || v[0] || null;
+    return (IS_IOS && pick(x => /Meijia|Mei-Jia|美佳/i.test(x.name))) || pick(x => /enhanced|premium|natural|neural/i.test(x.name) && /^zh[-_]?TW$/i.test(x.lang)) || pick(x => /^zh[-_]?TW$/i.test(x.lang)) || v[0] || null;
   }catch(e){ return null; }
 }
 function speakZh(han, btn, opts){
@@ -4376,7 +4379,7 @@ function playMixed(segs, btn, opts){
     else if(!ok && !opts.silent) alert('Không phát được âm thanh. Kiểm tra kết nối Internet rồi thử lại.');
   };
   const net = seg => new Promise(res => {
-    if(ttsDown) return res(false);
+    if(ttsDown || IS_IOS) return res(false);
     let done = false, started = false;
     const end = ok => { if(done) return; done = true; clearTimeout(t); if(!ok && !started) ttsDown = true; res(ok); };
     const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&q=' + encodeURIComponent(seg.text) + '&tl=' + (seg.lang === 'vi' ? 'vi' : 'zh-TW') + '&client=tw-ob');
@@ -4430,7 +4433,8 @@ function loadClip(url){
     .catch(e => { apend.delete(url); throw e; });
   apend.set(url, p); return p;
 }
-function clipOf(han){ return REC_BOOKS.indexOf(activeBook()) >= 0 ? WORD_AUDIO[audioKey(han)] : null; }
+/* Trên iPad/iPhone, giáo trình khác cũng dùng file ghi âm nếu có (trừ từ 1 chữ vì dễ là chữ đa âm: 長, 還, 得…) */
+function clipOf(han){ const k = audioKey(han); return REC_BOOKS.indexOf(activeBook()) >= 0 || (IS_IOS && k.length > 1) ? WORD_AUDIO[k] : null; }
 /* Tải trước âm thanh của n từ kế tiếp trong danh sách (từ vị trí i) */
 function prefetchDeck(arr, i, n){
   try{
@@ -4477,7 +4481,7 @@ function playWord(han, btn, opts){
   opts = opts || {};
   /* mẫu ngữ pháp song ngữ (Việt + Trung): mỗi đoạn đọc bằng đúng giọng của ngôn ngữ đó */
   if(hasLatin(han)){ const segs = splitMixed(han); if(segs.length){ playMixed(segs, btn, opts); return; } }
-  const clip = REC_BOOKS.indexOf(activeBook()) >= 0 ? WORD_AUDIO[audioKey(han)] : null;
+  const clip = clipOf(han);
   if(clip){
     if(playClipFast(clip, btn, opts)) return;      // đã tải sẵn: nói ngay
     loadClip(clip).catch(()=>{});                  // chưa kịp: tải cho lần sau, lần này phát bằng đường cũ
@@ -4511,7 +4515,7 @@ function playWordTTS(han, btn, opts){
     try{ currentAudio.pause(); }catch(e){}
     if(currentBtn){ currentBtn.classList.remove('playing'); currentBtn.disabled = false; }
   }
-  if(ttsDown && speakZh(han, btn, opts)) return;
+  if((ttsDown || IS_IOS) && speakZh(han, btn, opts)) return;
   btn.disabled = true;
   const audio = new Audio(ttsUrl(han));
   currentAudio = audio;
@@ -8772,7 +8776,7 @@ const isHan=c=>/[\u3400-\u9fff\uf900-\ufaff]/.test(c);
 let hgPool=()=>buildPool();
 
 /* ---------- Âm thanh ---------- */
-function speak(t){if(!t)return;try{if(AUD)AUD.pause();const a=AUD=new Audio(ttsUrl(t));let ok=false;a.addEventListener('playing',()=>{ok=true});const fb=()=>{if(ok||AUD!==a)return;ok=true;try{a.pause()}catch(e){}try{speakZh(t,{classList:{add(){},remove(){}}},{})}catch(e){}};a.addEventListener('error',fb);setTimeout(fb,2200);if(ttsDown){fb();return}a.play().catch(fb)}catch(e){}}
+function speak(t){if(!t)return;try{if(AUD)AUD.pause();const a=AUD=new Audio(ttsUrl(t));let ok=false;a.addEventListener('playing',()=>{ok=true});const fb=()=>{if(ok||AUD!==a)return;ok=true;try{a.pause()}catch(e){}try{speakZh(t,{classList:{add(){},remove(){}}},{})}catch(e){}};a.addEventListener('error',fb);setTimeout(fb,2200);if(ttsDown||IS_IOS){fb();return}a.play().catch(fb)}catch(e){}}
 
 /* ---------- Giao diện DOM ---------- */
 function ov(h){const o=$('hg-ov');o.innerHTML=h;o.style.display=h?'flex':'none'}
@@ -9916,6 +9920,8 @@ kbBuild();initScene();idle();
   window.__spk=function(u,pick){
     try{
       var busy=speechSynthesis.speaking||speechSynthesis.pending;
+      /* iPad/iPhone: phải gọi speak() ngay trong lượt bấm, không được hoãn */
+      if(IS_IOS){if(busy)speechSynthesis.cancel();try{var w=pick&&pick();if(w)u.voice=w}catch(e){}speechSynthesis.speak(u);return}
       if(busy)speechSynthesis.cancel();
       window.__whenVoices(function(){
         try{var v=pick&&pick();if(v)u.voice=v}catch(e){}
