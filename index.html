@@ -4435,8 +4435,8 @@ function loadClip(url){
     .catch(e => { apend.delete(url); throw e; });
   apend.set(url, p); return p;
 }
-/* Mọi thiết bị: giáo trình khác cũng dùng file ghi âm nếu có (trừ từ 1 chữ vì dễ là chữ đa âm: 長, 還, 得…) */
-function clipOf(han){ const k = audioKey(han); return REC_BOOKS.indexOf(activeBook()) >= 0 || k.length > 1 ? WORD_AUDIO[k] : null; }
+/* Giáo trình khác cũng dùng file ghi âm nếu có (trừ từ 1 chữ vì dễ là chữ đa âm: 長, 還, 得…); riêng iPad/iPhone thì đọc bằng giọng Google như từ 1 chữ */
+function clipOf(han){ const k = audioKey(han); return REC_BOOKS.indexOf(activeBook()) >= 0 || (!IS_IOS && k.length > 1) ? WORD_AUDIO[k] : null; }
 /* Tải trước âm thanh của n từ kế tiếp trong danh sách (từ vị trí i) */
 function prefetchDeck(arr, i, n){
   try{
@@ -4467,6 +4467,7 @@ function stopCurrent(){
   try{ speechSynthesis.cancel(); }catch(e){}
 }
 function playClipFast(clip, btn, opts){
+  if(IS_IOS) return false;   /* iPad/iPhone: Web Audio có thể im lặng, phát bằng thẻ audio thường */
   const b = abuf.get(clip), c = actx;
   if(!b || !c || c.state === 'closed') return false;
   if(c.state === 'suspended') c.resume().catch(()=>{});
