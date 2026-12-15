@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <title>Học TOCFL cùng Thịnh &amp; Loan</title>
 <style>
   :root{
@@ -2487,7 +2488,7 @@ html.sb-collapsed .brand-logo{width:46px;height:46px;border-width:2px;border-rad
 #panel-flash .fc-rate .fc-rbtn.sw-on{transform:scale(1.04);box-shadow:0 0 0 3px rgba(var(--rc),.4);}
 @media (prefers-reduced-motion:reduce){#panel-flash .fc-stage.fc-enter{animation:none;}}
 </style>
-<script>/* áp dụng giao diện sáng/tối ngay từ đầu để không bị nháy */try{var _t=localStorage.getItem('hoctocfl-theme');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
+<script>/* áp dụng giao diện sáng/tối ngay từ đầu để không bị nháy */try{var _t=localStorage.getItem('hoctocfl-theme');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}try{if(localStorage.getItem('hoctocfl-hanfont')==='sans')document.documentElement.classList.add('han-sans');}catch(e){}</script>
 <style id="mobile-portrait">
 /* =====================================================================
    GIAO DIỆN ĐIỆN THOẠI (MÀN HÌNH DỌC) — chỉ áp dụng khi rộng ≤ 760px.
@@ -4041,7 +4042,7 @@ window.TVPos = (function(){
   return {get, MAP};
 })();
 </script>
-<script src="data.js?v=20261212b"></script>
+<script src="data.js?v=20261215a"></script>
 <script src="gate.js?v=4"></script>
 <script src="state.js?v=3"></script>
 <script src="nav-history.js?v=9"></script>
@@ -6685,6 +6686,7 @@ document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>
     shuffleArr(ALL.slice()).forEach(x=>{if(bad.length>=2)return;const t=dispHan(x);if(x.han===d.han||t===ok.t||bad.some(o=>o.t===t))return;bad.push({t,py:x.pinyin||'',ok:false})});
     return{kind:'run',it:d,opts:shuffleArr([ok].concat(bad))}}
   function rnInit(){if(rnCv)return;rnCv=$('rn-cv');rnCtx=rnCv.getContext('2d');RN.snd=document.createElement('button');
+  document.addEventListener('hanfontchange',()=>{rnHan=(getComputedStyle(document.documentElement).getPropertyValue('--han-font')||'serif').trim()||'serif'});
     rnHan=(getComputedStyle(document.documentElement).getPropertyValue('--han-font')||'serif').trim()||'serif'}
   function rnResize(){const w=$('rn-wrap').clientWidth,h=$('rn-wrap').clientHeight;if(!rnCv||!w||!h)return;
     const d=Math.min(window.devicePixelRatio||1,2);rnW=w;rnH=h;rnCv.width=Math.round(w*d);rnCv.height=Math.round(h*d);rnCtx.setTransform(d,0,0,d,0,0)}
@@ -7644,7 +7646,7 @@ idle();
 /* ===== Mario Hán Tự ===== */
 (function(){
 const $=id=>document.getElementById(id),cv=$('mr-cv'),cx=cv.getContext('2d'),VW=1024,H=450,GY=402,sel=$('lessonFilter-mario'),inp=$('mr-in');
-const FONT='"Noto Serif TC","PMingLiU","Songti TC",serif',PX='"Press Start 2P",monospace',BV='"Be Vietnam Pro",sans-serif',SHELLS=[['#2fa84f','#7be08f'],['#e0483f','#ff9d8f'],['#2f7fe0','#8fc4ff'],['#8b5cf6','#c4b0ff']];
+const FONT={toString(){return window.__hanCanvasFont?window.__hanCanvasFont():'"Noto Serif TC","PMingLiU","Songti TC",serif'}},PX='"Press Start 2P",monospace',BV='"Be Vietnam Pro",sans-serif',SHELLS=[['#2fa84f','#7be08f'],['#e0483f','#ff9d8f'],['#2f7fe0','#8fc4ff'],['#8b5cf6','#c4b0ff']];
 let W=1024;
 const CATX=170,GW=1056,TOPS=[160,190,222];
 /* ===== CẤU HÌNH ĐỘ KHÓ (chỉnh ở đây) — đã mô phỏng cho 3 mức người chơi =====
@@ -7977,7 +7979,7 @@ idle();
 (function(){
 const $=id=>document.getElementById(id),cv=$('fs-cv'),cx=cv.getContext('2d'),TOP=60;let H=450,SAND=402,BOT=372,W=1024;
 const sel=$('lessonFilter-fish');
-const FONT='"Noto Serif TC","PMingLiU","Songti TC",serif',BV='"Be Vietnam Pro",sans-serif';
+const FONT={toString(){return window.__hanCanvasFont?window.__hanCanvasFont():'"Noto Serif TC","PMingLiU","Songti TC",serif'}},BV='"Be Vietnam Pro",sans-serif';
 /* ===== CẤU HÌNH (chỉnh ở đây) =====
    maxWords : tối đa số cá (từ) mỗi ván;  active : số cá cùng bơi trong đại dương
    minS/maxS: cỡ nhỏ nhất / lớn nhất của cá khác (px);  p0 -> pMax: cỡ cá của bạn lúc đầu -> khi lớn nhất
@@ -8718,7 +8720,7 @@ idle();
 (function(){
 const $=id=>document.getElementById(id),cv=$('hg-cv'),cx=cv.getContext('2d'),H=560,GY=412,PB=368,MAXQ=30,MAXW=6,QT=30,PX=118,BY=110,RX=262;let W=1024;
 const sel=$('lessonFilter-hang');
-const FONT='"Noto Serif TC","PMingLiU","Songti TC",serif',BV='"Be Vietnam Pro",sans-serif';
+const FONT={toString(){return window.__hanCanvasFont?window.__hanCanvasFont():'"Noto Serif TC","PMingLiU","Songti TC",serif'}},BV='"Be Vietnam Pro",sans-serif';
 let lessonKey='',G=null,R=null,raf=0,last=0,tm=0,bgT=0,snd=true,mus=true,AUD=null,CL=[],BUSH=[],SLOTS=[];
 try{mus=localStorage.getItem('hg-mus')!=='0'}catch(e){}
 let HIDE={py:true,vi:true};try{HIDE=Object.assign(HIDE,JSON.parse(localStorage.getItem('hg-hide3')||'{}'))}catch(e){}
@@ -11304,5 +11306,115 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
 
 })();
 </script>
+
+<style id="han-font-ui">
+  html.han-sans{--han-font:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Heiti TC","Source Han Sans TC",sans-serif;}
+  select.han-font-sel{font-family:inherit;}
+  html body .toolbar .sel-group select.han-font-sel{grid-column:1/-1;}
+</style>
+<script>
+/* Chọn kiểu chữ Hán: "serif" = chữ đẹp hiện tại · "sans" = kiểu đề TOCFL (hắc thể) */
+(function(){
+  var KEY='hoctocfl-hanfont', root=document.documentElement;
+  var SANS=['"Microsoft JhengHei"','"微軟正黑體"','"PingFang TC"','"Noto Sans TC"','"Heiti TC"','"Source Han Sans TC"','sans-serif'];
+  var SERIF_NAMES=/^(noto serif tc|hansans?erif|hanserif|pmingliu|mingliu|songti tc|songti sc|source han serif tc|新細明體|細明體)$/i;
+  function cur(){ return root.classList.contains('han-sans')?'sans':'serif'; }
+  window.__hanCanvasFont=function(){ return cur()==='sans' ? "'Microsoft JhengHei','PingFang TC','Noto Sans TC','Heiti TC',sans-serif" : '"Noto Serif TC","PMingLiU","Songti TC",serif'; };
+
+  /* Sinh tự động luật ghi đè cho mọi chỗ đang gán chữ Hán kiểu Minh/Tống (chỉ có hiệu lực khi html có class han-sans) */
+  function splitFam(v){ var out=[],d=0,q='',cur='';
+    for(var i=0;i<v.length;i++){var ch=v[i];
+      if(q){cur+=ch;if(ch===q)q='';continue;}
+      if(ch==='"'||ch==="'"){q=ch;cur+=ch;continue;}
+      if(ch==='(')d++; if(ch===')')d--;
+      if(ch===','&&d===0){out.push(cur.trim());cur='';continue;}
+      cur+=ch;}
+    if(cur.trim())out.push(cur.trim()); return out; }
+  function transform(fam){
+    var parts=splitFam(fam),res=[],ins=-1,had=false;
+    parts.forEach(function(p){ var n=p.replace(/^["']|["']$/g,'');
+      if(SERIF_NAMES.test(n)){ had=true; if(ins<0)ins=res.length; return; }
+      res.push(p); });
+    if(!had) return null;
+    if(res.length && res[res.length-1].toLowerCase()==='serif') res.pop();
+    var tail=res.filter(function(p){return !/^sans-serif$/i.test(p);});
+    var head=res.slice(0,ins<0?res.length:ins).filter(function(p){return !/^sans-serif$/i.test(p);});
+    var after=tail.slice(head.length);
+    return head.concat(SANS.slice(0,-1),after,['sans-serif']).join(',');
+  }
+  function prefixSel(sel){ sel=sel.trim();
+    if(/^html(?![\w-])/.test(sel)) return sel.replace(/^html/,'html.han-sans');
+    if(/^:root(?![\w-])/.test(sel)) return sel.replace(/^:root/,':root.han-sans');
+    return 'html.han-sans '+sel; }
+  function splitSel(t){ var out=[],d=0,cur='',q='';
+    for(var i=0;i<t.length;i++){var ch=t[i];
+      if(q){cur+=ch;if(ch===q)q='';continue;}
+      if(ch==='"'||ch==="'"){q=ch;cur+=ch;continue;}
+      if(ch==='('||ch==='[')d++; if(ch===')'||ch===']')d--;
+      if(ch===','&&d===0){out.push(cur);cur='';continue;}
+      cur+=ch;}
+    out.push(cur); return out; }
+  function walk(rules,out){
+    for(var i=0;i<rules.length;i++){ var r=rules[i];
+      if(r.type===1){ var ff=r.style&&r.style.getPropertyValue('font-family');
+        if(ff){ var nf=transform(ff); if(nf) out.push(splitSel(r.selectorText).map(prefixSel).join(',')+'{font-family:'+nf+' !important}'); } }
+      else if(r.type===4||r.type===12){ var inner=[]; try{walk(r.cssRules,inner);}catch(e){}
+        if(inner.length) out.push((r.type===4?'@media '+r.conditionText:'@supports '+r.conditionText)+'{'+inner.join('')+'}'); } } }
+  function buildOverrides(){
+    var out=[];
+    for(var i=0;i<document.styleSheets.length;i++){ var sh=document.styleSheets[i];
+      if(sh.ownerNode&&sh.ownerNode.id==='han-font-override') continue;
+      try{ walk(sh.cssRules,out); }catch(e){} }
+    var st=document.createElement('style'); st.id='han-font-override'; st.textContent=out.join('\n'); document.head.appendChild(st); }
+
+  var LABEL={serif:'字 Chữ Hán đẹp',sans:'字 Giống đề TOCFL'};
+  function apply(v,save){
+    root.classList.toggle('han-sans',v==='sans');
+    if(save){ try{localStorage.setItem(KEY,v);}catch(e){} }
+    document.querySelectorAll('select.han-font-sel').forEach(function(s){ s.value=v; });
+    if(v==='sans'&&document.fonts&&document.fonts.load){ try{document.fonts.load('16px "Noto Sans TC"','字');}catch(e){} }
+    try{ document.dispatchEvent(new Event('hanfontchange')); }catch(e){}
+  }
+  function inject(){
+    document.querySelectorAll('.sel-group').forEach(function(g){
+      if(!g.querySelector('select[id^="lessonFilter-"]')||g.querySelector('.han-font-sel')) return;
+      var s=document.createElement('select'); s.className='han-font-sel'; s.setAttribute('aria-label','Kiểu chữ Hán');
+      ['serif','sans'].forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=LABEL[k]; s.appendChild(o); });
+      s.value=cur();
+      s.addEventListener('change',function(){ apply(s.value,true); s.blur(); });
+      g.appendChild(s); }); }
+  function init(){ buildOverrides(); inject(); apply(cur(),false); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<style id="toolbar-one-row">
+/* Thanh chọn giáo trình / bài / phạm vi / kiểu chữ nằm cùng hàng, ngay cạnh tên chức năng (từ 1100px trở lên; hẹp hơn thì tự xuống 2 hàng như cũ) */
+@media (min-width:1100px){
+  html body .panel:not(#panel-reflex) .toolbar:has(> .sel-group){flex-wrap:nowrap;align-items:center;gap:10px 16px;}
+  html body .panel:not(#panel-reflex) .toolbar:has(> .sel-group) > .tb-brand{flex:0 0 auto;min-width:0;overflow:visible;container-type:normal;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group{flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:8px;justify-content:flex-start;order:0;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group select{flex:1 1 0;min-width:0;width:auto;max-width:300px;text-overflow:ellipsis;white-space:nowrap;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group select[id^="bookFilter-"]{flex-grow:1.15;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group select[id^="lessonFilter-"]{flex-grow:1.35;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group select.han-font-sel{grid-column:auto;flex-grow:1.1;}
+}
+/* Hết chỗ thì thu nhỏ dần */
+@media (min-width:1100px) and (max-width:1500px){
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group select{font-size:13px;padding:0 4px 0 12px;}
+}
+@media (min-width:1100px) and (max-width:1280px){
+  html body .panel:not(#panel-reflex) .toolbar:has(> .sel-group){gap:8px 12px;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group{gap:6px;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group select{height:34px;font-size:12.5px;padding:0 8px 0 10px;}
+  html body .panel:not(#panel-reflex) .toolbar .tb-brand b{font-size:13.5px;}
+  html body .panel:not(#panel-reflex) .toolbar .tb-brand b em{display:none;}
+  html body .panel:not(#panel-reflex) .toolbar .tb-brand .tb-fn{font-size:15px!important;padding-left:9px!important;}
+}
+@media (min-width:761px) and (max-width:1099px){
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group{flex:1 1 100%;flex-wrap:nowrap;gap:6px;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group select{flex:1 1 0;min-width:0;width:auto;max-width:none;height:34px;font-size:12.5px;padding:0 6px 0 10px;text-overflow:ellipsis;white-space:nowrap;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group select.han-font-sel{grid-column:auto;}
+}
+</style>
 </body>
 </html>

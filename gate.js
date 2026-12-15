@@ -21,7 +21,7 @@ var G=window.ACC_GATE={
 };
 /* Dữ liệu chia 2 phần: data.js (miễn phí) luôn tải; data-pro.js (bài khóa) chỉ tải khi là tài khoản Pro.
    Nhờ vậy người dùng thường tải ít hơn nhiều, trang mở nhanh hơn. Viết bằng document.write để chạy xong trước các script chính. */
-if(pro){document.write('<script src="data-pro.js?v=4"><\/script>')}
+if(pro){document.write('<script src="data-pro.js?v=5"><\/script>')}
 
 /* ---------- Hộp thoại mời nâng cấp ---------- */
 var css='\
