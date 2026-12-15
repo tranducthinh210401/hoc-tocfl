@@ -5586,7 +5586,7 @@ function playWordTTS(han, btn, opts){
     if(!timeout && !q.opts[k]) return;
     stop();
     const ok = !timeout && q.opts[k].ok;
-    res.push({d: q.it, ok});
+    res.push({d: q.it, ok}); if(!ok) try{ window.srsMiss && srsMiss(q.it); }catch(e){}
     Array.from($('qg-opts').children).forEach((b, n) => {
       b.disabled = true;
       if(q.opts[n].ok){ b.classList.add('correct'); b.firstChild.textContent = '✓'; }
@@ -5878,7 +5878,7 @@ document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>
       [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('ok'); });
       const p = all[+a.dataset.id]; matched++; matchedTotal++; done.add(p.id); hud(); openInfo(p, [a, c]);
     } else {
-      wrong.add(+a.dataset.id);
+      wrong.add(+a.dataset.id); try{ window.srsMiss && srsMiss(all[+a.dataset.id]); }catch(e){}
       [a, c].forEach(x => x.classList.add('bad'));
       lives--; hud();
       setTimeout(() => {
@@ -6047,7 +6047,7 @@ document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>
     if(!timeout && !ans.trim()){ $('ls-input').classList.add('bad'); setTimeout(() => $('ls-input').classList.remove('bad'), 400); $('ls-input').focus(); return; }
     stop();
     const ok = !timeout && isOk(q, ans);
-    res.push({d: q, ok});
+    res.push({d: q, ok}); if(!ok) try{ window.srsMiss && srsMiss(q); }catch(e){}
     $('ls-input').className = 'ls-input ' + (ok ? 'ok' : 'bad'); $('ls-input').disabled = true;
     hud(); openInfo(q, ok, timeout ? '(hết giờ)' : ans.trim());
   }
@@ -6294,7 +6294,7 @@ document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>
     if(!timeout && !ans.trim()){ $('ty-input').classList.add('bad'); setTimeout(() => $('ty-input').classList.remove('bad'), 400); $('ty-input').focus(); return; }
     stop();
     const ok = !timeout && isOk(q, ans);
-    res.push({d: q, ok});
+    res.push({d: q, ok}); if(!ok) try{ window.srsMiss && srsMiss(q); }catch(e){}
     $('ty-input').className = 'ls-input ' + (ok ? 'ok' : 'bad'); $('ty-input').disabled = true;
     hud(); openInfo(q, ok, timeout ? '(hết giờ)' : ans.trim());
   }
@@ -6521,10 +6521,10 @@ document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>
     return q.kind==='listen'?hanVariants(d.han).indexOf(a)>=0:(byMean[normAnswer(meaningOf(d))]||[d]).some(x=>hanVariants(x.han).indexOf(a)>=0)}
   function checkH(timeout){if(over||infoOpen)return;const q=qs[idx],i=$('sp-input'),ans=i.value;
     if(!timeout&&!ans.trim()){i.classList.add('bad');setTimeout(()=>i.classList.remove('bad'),400);i.focus();return}
-    stop();const ok=!timeout&&okH(q,ans);res.push({d:q.it,ok});i.className='ls-input '+(ok?'ok':'bad');i.disabled=true;
+    stop();const ok=!timeout&&okH(q,ans);res.push({d:q.it,ok});if(!ok)try{ window.srsMiss && srsMiss(q.it); }catch(e){};i.className='ls-input '+(ok?'ok':'bad');i.disabled=true;
     info(q,ok,timeout?'(hết giờ)':ans.trim(),'Bạn gõ: ')}
   function answerQ(k,timeout){if(over||infoOpen)return;const q=qs[idx];if(!q||q.kind!=='quiz'||(!timeout&&!q.opts[k]))return;
-    stop();const ok=!timeout&&q.opts[k].ok;res.push({d:q.it,ok});if(kind==='flappy')flScore(ok);
+    stop();const ok=!timeout&&q.opts[k].ok;res.push({d:q.it,ok});if(!ok)try{ window.srsMiss && srsMiss(q.it); }catch(e){};if(kind==='flappy')flScore(ok);
     Array.from($('sp-opts').children).forEach((b,n)=>{b.disabled=true;if(q.opts[n].ok){b.classList.add('correct');b.firstChild.textContent='✓'}else if(n===k){b.classList.add('wrong');b.firstChild.textContent='✗'}else b.classList.add('dim')});
     info(q,ok,timeout?'(hết giờ)':q.opts[k].t,'Bạn chọn: ')}
   /* --- thanh thông tin xanh / đỏ (giống các game khác) --- */
@@ -7602,7 +7602,7 @@ function kill(m){
   if(S.i>=S.pool.length)setTimeout(end,900);
 }
 function miss(m){
-  feed(2.2);S.wait=99;const dmg=m.boss?2:1;S.lives-=dmg;S.combo=0;S.i++;S.missed.push(m.w);SFX.play('fMiss',snd);hud();
+  feed(2.2);S.wait=99;const dmg=m.boss?2:1;S.lives-=dmg;S.combo=0;S.i++;S.missed.push(m.w);try{ window.srsMiss && srsMiss(m.w); }catch(e){}SFX.play('fMiss',snd);hud();
   const a=document.createElement('div');a.className='fr-ans';a.innerHTML='<small>TỪ ĐÚNG LÀ</small><b>'+m.w.han+'</b><div>'+m.w.py+'</div>';arena.appendChild(a);
   const bird=$('fr-bird');bird.classList.remove('fr-shake');void bird.offsetWidth;bird.classList.add('fr-shake');
   setTimeout(()=>{a.remove();m.el.remove();if(!S)return;S.m=null;if(S.lives<=0)end();else{S.wait=.2;if(S.i>=S.pool.length)end()}},1900);
@@ -7855,7 +7855,7 @@ function hit(t){
   while(G.q.length){const n=G.q.shift();if(n.tg&&(n.al)){startJump(n);break}}
 }
 function missDog(d){
-  feedM(2.2);G.tAns=G.t;d.al=false;d.fd=1;G.lives--;G.combo=0;G.missed.push(d.w);G.cat.inv=1.2;hud();SFX.play('mHurt',snd);
+  feedM(2.2);G.tAns=G.t;d.al=false;d.fd=1;G.lives--;G.combo=0;G.missed.push(d.w);try{ window.srsMiss && srsMiss(d.w); }catch(e){}G.cat.inv=1.2;hud();SFX.play('mHurt',snd);
   announce(d.w,'Bỏ lỡ');
   if(G.lives<=0)end()
 }
@@ -7889,8 +7889,8 @@ function update(dt){
   G.cam+=(c.wx-CATX-G.cam)*(1-Math.exp(-dt*(c.st==='jump'?3:5)));
   G.items.forEach(i=>{
     if(i.al&&!i.tv&&i.wx-G.cam<W-20)i.tv=G.t;
-    if(i.k==='dog'){if(i.sq>0)i.sq-=dt;if(i.fd>0)i.fd-=dt*1.4;if(i.al){i.wx-=LV.turtleV*dt;if(!i.tg&&c.st!=='jump'&&c.inv<=0&&c.gr<=0&&c.y>=GY-24&&i.wx<c.wx+34&&i.wx>c.wx-60)missDog(i);else if(!i.tg&&i.wx<=c.wx){i.al=false;i.fd=1;G.combo=0;G.missed.push(i.w);feedM(2.2);G.tAns=G.t;announce(i.w,'Bỏ lỡ')}}}
-    else{if(i.pop>0)i.pop-=dt*1.2;if(i.b>0)i.b-=dt;if(i.al&&!i.tg&&i.wx<=c.wx){i.al=false;G.combo=0;G.missed.push(i.w);feedM(2.2);G.tAns=G.t;announce(i.w,'Bỏ lỡ')}}
+    if(i.k==='dog'){if(i.sq>0)i.sq-=dt;if(i.fd>0)i.fd-=dt*1.4;if(i.al){i.wx-=LV.turtleV*dt;if(!i.tg&&c.st!=='jump'&&c.inv<=0&&c.gr<=0&&c.y>=GY-24&&i.wx<c.wx+34&&i.wx>c.wx-60)missDog(i);else if(!i.tg&&i.wx<=c.wx){i.al=false;i.fd=1;G.combo=0;G.missed.push(i.w);try{ window.srsMiss && srsMiss(i.w); }catch(e){}feedM(2.2);G.tAns=G.t;announce(i.w,'Bỏ lỡ')}}}
+    else{if(i.pop>0)i.pop-=dt*1.2;if(i.b>0)i.b-=dt;if(i.al&&!i.tg&&i.wx<=c.wx){i.al=false;G.combo=0;G.missed.push(i.w);try{ window.srsMiss && srsMiss(i.w); }catch(e){}feedM(2.2);G.tAns=G.t;announce(i.w,'Bỏ lỡ')}}
   });
   G.items=G.items.filter(i=>i.wx-G.cam>-160);G.plain=G.plain.filter(b=>b.wx-G.cam>-80);
   G.fx.forEach(f=>{f.l-=dt;f.y-=40*dt});G.fx=G.fx.filter(f=>f.l>0);
@@ -8423,7 +8423,7 @@ function eatFish(f){
   if(G.eaten>=G.pool.length){G.state='win';G.winT=0}else{G.state='play';G.grace=LV.grace;spawn(true);ensureEdible()}
   hud()}
 function wrong(f){
-  G.missed=f.w;G.state='doom';G.quiz=null;G.doom={f,ph:0,t:0,K:clampN(G.p.size*2.3/f.size,1.7,14)};
+  G.missed=f.w;try{ window.srsMiss && srsMiss(f.w); }catch(e){}G.state='doom';G.quiz=null;G.doom={f,ph:0,t:0,K:clampN(G.p.size*2.3/f.size,1.7,14)};
   f.frozen=true;f.angry=1;G.p.scared=true;SFX.play('sBitten',snd);hud()}
 function update(dt){
   const p=G.p,P=cmOf(p.tsize);G.t+=dt;
@@ -8859,7 +8859,7 @@ function hint(){
 function finish(win){
   R.state=win?'win':'lose';R.revT=0;
   if(win){R.pts=Math.max(20,100-15*R.wrong.length-(R.hint?20:0))+Math.round(Math.max(0,R.t)/QT*20);G.score+=R.pts;G.ok++;SFX.play('hWin',snd);confetti()}
-  else{G.bad++;G.missed.push(R);SFX.play('hLose',snd)}
+  else{G.bad++;G.missed.push(R);try{ window.srsMiss && srsMiss(R.w); }catch(e){}SFX.play('hLose',snd)}
   hud();info();kb();
   const r=R;
   const autoNext=()=>{ /* đúng hay sai: đọc xong câu → đếm ngược 3s rồi tự sang câu tiếp */
@@ -10819,7 +10819,7 @@ window.dkLookup = run;
 
 </script>
 <script src="firebase-config.js?v=2"></script>
-<script src="srs.js?v=1"></script>
+<script src="srs.js?v=2"></script>
 <script src="tro-ly.js?v=20261118b" defer></script>
 <script src="tai-khoan.js?v=11" defer></script>
 <style id="exam-css">

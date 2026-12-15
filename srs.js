@@ -42,6 +42,32 @@ window.SRS={
   count:function(){return due().length}
 };
 
+/* ---------- Mọi chức năng khác: làm sai / hết giờ / bỏ lỡ một từ → tự đưa vào lịch ôn (học lại sau 10 phút) ---------- */
+var IDX=null;
+function normPy(p){return String(p||'').toLowerCase().replace(/\s+/g,'')}
+function resolveWord(x){
+  if(!x)return null;
+  if(x.it&&x.it.han)x=x.it;
+  var h=x.han||x.h||(x.w&&x.w.han)||(x.c&&x.c.h)||(x.d&&x.d.han);if(!h)return null;
+  if(!IDX&&typeof DATA!=='undefined'){IDX={};DATA.forEach(function(d){if(d.type==='word'&&d.han){(IDX[d.han]=IDX[d.han]||[]).push(d)}})}
+  var c=IDX&&IDX[h];if(!c)return null;
+  var py=normPy(x.pinyin||x.py||(x.w&&(x.w.pinyin||x.w.py)));
+  if(py){for(var i=0;i<c.length;i++){if(normPy(c[i].pinyin)===py)return c[i]}}
+  return c[0];
+}
+var pendingBadge=0;
+window.srsMiss=function(x){
+  try{
+    var w=resolveWord(x);if(!w)return;
+    var c=S.cards[w.han];
+    if(!c){c=S.cards[w.han]=fresh(w);var k=dayKey();S.log[k]=S.log[k]||{r:0,n:0};S.log[k].n++}
+    /* trong 1 phút chỉ tính 1 lần, tránh một từ sai liên tục bị phạt nhiều lần */
+    if(c.t&&Date.now()-c.t<MIN&&c.d-Date.now()<=10*MIN&&c.l>0&&c.n===0)return;
+    grade(c,0);save();
+    if(!pendingBadge){pendingBadge=setTimeout(function(){pendingBadge=0;refreshBadge()},800)}
+  }catch(e){}
+};
+
 /* ---------- Giao diện ---------- */
 var panel=document.getElementById('panel-srs'),root,queue=[],cur=null,shown=false,sess={done:0,again:0};
 if(!panel)return;
