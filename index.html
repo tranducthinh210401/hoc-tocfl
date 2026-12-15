@@ -177,6 +177,7 @@
   .c-listen{--g:linear-gradient(135deg,#12b8d6,#0679b8);--g1:#0b94c4;}
   .c-type{--g:linear-gradient(135deg,#66cc10,#3da000);--g1:#4fb208;}
   .c-match{--g:linear-gradient(135deg,#2ab4f5,#1b8fe0);--g1:#1fa0ee;}
+  .c-srs{--g:linear-gradient(135deg,#4cc3a2,#1f8f78);--g1:#2fa88c;}
   .c-exam{--g:linear-gradient(135deg,#f08a4b,#d9531e);--g1:#e5703a;}
   body{padding-left:var(--sbw);}
 
@@ -1885,7 +1886,7 @@ body{background:var(--bg);color:var(--text);}
 :focus-visible{outline:2px solid var(--u-jade)!important;outline-offset:2px;}
 
 /* --- 1. Thanh bên: mọi chức năng cùng một kiểu, không còn cầu vồng --- */
-.c-home,.c-score,.c-dict,.c-flash,.c-list,.c-quiz,.c-listen,.c-type,.c-match,.c-exam,.c-special,.c-fruit,.c-mario,.c-fish,.c-hang{--g:var(--u-jade);--g1:var(--u-jade);}
+.c-home,.c-score,.c-dict,.c-flash,.c-list,.c-quiz,.c-listen,.c-type,.c-match,.c-exam,.c-srs,.c-special,.c-fruit,.c-mario,.c-fish,.c-hang{--g:var(--u-jade);--g1:var(--u-jade);}
 .sidebar{background:var(--surface);border-right:1px solid var(--border);}
 .brand{background:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px 14px;border-bottom:1px solid var(--border-soft);}
 .brand-logo{width:76px;height:76px;margin:0;border:0;box-shadow:0 0 0 2px var(--u-jade);flex:none;}
@@ -2028,6 +2029,7 @@ html.sb-collapsed .tab-btn.active{box-shadow:0 4px 14px rgba(0,122,255,.35);}
 .c-type,#panel-type{--c:#4f40a5;}
 .c-match,#panel-match{--c:#7d40a5;}
 .c-exam,#panel-exam{--c:#c2552d;}
+.c-srs,#panel-srs{--c:#1f8f78;}
 .c-special,#panel-special{--c:#9e3d64;}
 .c-fruit,#panel-fruit{--c:#789339;}
 .c-mario,#panel-mario{--c:#9e3d3d;}
@@ -2402,7 +2404,8 @@ html.sb-collapsed .brand-logo{width:46px;height:46px;border-width:2px;border-rad
 :root[data-theme="dark"] .c-type,:root[data-theme="dark"] #panel-type{--c:#8071d6;}
 :root[data-theme="dark"] .c-match,:root[data-theme="dark"] #panel-match{--c:#ad71d6;}
 :root[data-theme="dark"] .c-exam,:root[data-theme="dark"] #panel-exam{--c:#e8956f;}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .c-exam,:root:not([data-theme="light"]) #panel-exam{--c:#e8956f;}}
+:root[data-theme="dark"] .c-srs,:root[data-theme="dark"] #panel-srs{--c:#5fd0b3;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .c-exam,:root:not([data-theme="light"]) #panel-exam{--c:#e8956f;}:root:not([data-theme="light"]) .c-srs,:root:not([data-theme="light"]) #panel-srs{--c:#5fd0b3;}}
 :root[data-theme="dark"] .c-hang,:root[data-theme="dark"] #panel-hang{--c:#d671cc;}
 :root[data-theme="dark"] .c-special,:root[data-theme="dark"] #panel-special{--c:#d67199;}
 :root[data-theme="dark"] .c-fish,:root[data-theme="dark"] #panel-fish{--c:#89a7bd;}
@@ -3051,6 +3054,7 @@ html.sb-collapsed .brand-logo{width:46px;height:46px;border-width:2px;border-rad
     <button class="tab-btn c-score" data-tab="score" data-short="Tính điểm"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="18.5" x2="12" y2="18.5"/></svg></span><span class="tt">Tính điểm thi</span><span class="td">Nhập điểm Nghe – Đọc để biết cấp độ TOCFL</span></button>
     <button class="tab-btn c-dict" data-tab="dict" data-short="Từ điển"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></span><span class="tt">Từ điển Việt – Đài</span><span class="td">Dịch hai chiều Việt ⇄ Hán phồn thể, có loa, pinyin, ví dụ</span></button>
     <button class="tab-btn c-flash" data-tab="flash" data-short="Flashcard"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span><span class="tt">Flashcard</span><span class="td">Lật thẻ để học từ vựng</span></button>
+    <button class="tab-btn c-srs" data-tab="srs" data-short="Ôn tập"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M12 8v4l2.5 1.5"/></svg></span><span class="tt">Ôn tập</span><span class="td">Ôn tập ngắt quãng, nhớ lâu hơn</span></button>
     <button class="tab-btn c-talk" data-tab="talk" data-short="Hội thoại"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg></span><span class="tt">Hội thoại</span><span class="td">Nghe và đọc hội thoại theo từng bài</span></button>
     <button class="tab-btn c-reflex" data-tab="reflex" data-short="Luyện phản xạ"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="tt">Luyện phản xạ</span><span class="td">Nhìn câu tiếng Việt, gõ chữ Hán, máy chấm đúng sai</span></button>
     <button class="tab-btn c-list" data-tab="list" data-short="Từ vựng"><span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="tt">Danh sách từ vựng</span><span class="td">Xem và đánh dấu từ đã thuộc</span></button>
@@ -3738,6 +3742,9 @@ html.sb-collapsed .brand-logo{width:46px;height:46px;border-width:2px;border-rad
     <div class="mt-info-r"><button class="mt-pause" id="qg-ipause" type="button" aria-label="Tạm dừng">⏸</button><button class="mt-cont" id="qg-icont" type="button">Tiếp tục (2s)</button></div>
   </div>
 
+  <!-- TAB: Ôn tập ngắt quãng -->
+  <div class="panel" id="panel-srs"></div>
+
   <!-- TAB: Thi thử -->
   <div class="panel" id="panel-exam">
     <div class="toolbar">
@@ -4069,6 +4076,8 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
       footer.textContent = "Gõ Hán tự bằng bộ gõ tiếng Trung trên máy bạn · Gõ nghĩa tiếng Việt chỉ cần đúng 1 nghĩa, bỏ qua phần trong ngoặc ( ) · Enter kiểm tra · Ctrl+Space gợi ý · Ctrl+E xem ví dụ · Ctrl+X nghe phát âm";
     } else if(btn.dataset.tab === 'quiz'){
       footer.textContent = "Chọn đáp án bằng chuột hoặc phím 1–4 · Ctrl+X nghe lại (chế độ Từ → Nghĩa) · Enter sang câu tiếp · Xanh = đúng, đỏ = sai";
+    } else if(btn.dataset.tab === 'srs'){
+      footer.textContent = "Space hiện đáp án · 1 Lại · 2 Khó · 3 Tốt · 4 Dễ · Từ nhớ tốt sẽ hiện lại sau ngày càng lâu · Lịch ôn lưu theo tài khoản";
     } else if(btn.dataset.tab === 'exam'){
       footer.textContent = "Chọn đáp án bằng chuột hoặc phím A–F · ← → chuyển câu · Bấm Đánh dấu cho câu chưa chắc · Hết 60 phút bài tự động nộp · Bài đang làm dở được lưu lại";
     } else if(btn.dataset.tab === 'special'){
@@ -4635,6 +4644,7 @@ function playWordTTS(han, btn, opts){
     p.s = (g === 'thuoc') ? 'thuoc' : 'quen';
     p.d = Date.now();
     S.prog[k] = p;
+    try{ window.SRS && SRS.fromFlash(it, g); }catch(e){}
   }
   /* chia sẻ trạng thái "Thuộc" với tab Danh sách từ vựng */
   window.TVKnown = {
@@ -9399,6 +9409,7 @@ kbBuild();initScene();idle();
     type:['practice','Gõ từ tiếng Trung hoặc pinyin','Luyện gõ: nhìn nghĩa để gõ từ tiếng Trung, hoặc nhìn từ để gõ pinyin. Có tính giờ, gợi ý và chấm điểm.',['Đổi chiều luyện bằng công tắc chế độ','Có tính giờ, gợi ý và chấm điểm']],
     reflex:['practice','Nhìn câu tiếng Việt, gõ câu tiếng Trung','Luyện phản xạ dịch câu: màn hình hiện một câu tiếng Việt, bạn gõ lại bằng chữ Hán. Không tính giờ, bạn gõ thong thả; máy chấm ngay và phát âm đáp án.',['Chọn giáo trình và bài ở thanh phía trên','Có gợi ý (3 lượt) và nút Xem đáp án','Đúng hiện thanh xanh, sai hiện thanh đỏ kèm đáp án','Cuối lượt có thể làm lại các câu sai']],
     match:['practice','Nối từ với nghĩa hoặc pinyin','Trò chơi nối cặp: ghép từ tiếng Trung với nghĩa hoặc pinyin tương ứng trước khi hết giờ.',['Ghép nhanh để được điểm cao','Có tính giờ và tổng kết kết quả']],
+    srs:['practice','Ôn tập ngắt quãng (spaced repetition)','Hệ thống nhắc ôn từ vựng đúng lúc sắp quên: từ nhớ tốt hiện lại sau 1, 3, 7, 20… ngày; từ quên thì hiện lại sớm. Dùng thuật toán SM-2 như Anki, lịch ôn lưu theo tài khoản.',['Chấm Lại / Khó / Tốt / Dễ, xem trước lần ôn kế tiếp','Thêm từ mới theo từng bài, biểu đồ lịch ôn 7 ngày tới','Chấm Quên/Thuộc ở Flashcard cũng tự vào lịch ôn','Đồng bộ theo tài khoản đăng nhập']],
     exam:['practice','Đề thi thử TOCFL Đọc A2, 50 câu, 60 phút','Làm trọn một đề thi thử TOCFL phần Đọc cấp A2 (入門基礎級) như thi thật: 50 câu chia 5 phần, có đồng hồ đếm ngược 60 phút và tự động nộp bài khi hết giờ. Nộp xong xem điểm, đáp án và lời giải thích từng câu.',['50 câu, 5 phần: chọn tranh, xem tài liệu, điền từ, hoàn thành đoạn văn, đọc hiểu','Có đánh dấu câu chưa chắc và bảng số câu để chuyển nhanh','Lưu bài đang làm dở, có thể làm tiếp lần sau']],
     special:['games','Hỗn hợp, Dịch câu, Arcade và 4 game mới','Trộn ngẫu nhiên nhiều dạng bài: trắc nghiệm, nghe viết, gõ từ; luyện dịch câu ví dụ; chơi Flappy Bird (bay qua cột rồi trả lời từ vựng) hoặc Vẹt Bay Trên Mây (chuyển làn để bay vào từ đúng nghĩa). Ngoài ra có thêm Ném Hoa Quả, Mario vượt chướng ngại, Cá lớn nuốt cá bé và Hangman.',['Bài có bao nhiêu từ/câu thì hỏi bấy nhiêu câu','Có chế độ dịch câu ví dụ hai chiều','Game mới: Ném Hoa Quả, Mario, Cá lớn nuốt cá bé, Hangman']],
   };
@@ -10808,8 +10819,9 @@ window.dkLookup = run;
 
 </script>
 <script src="firebase-config.js?v=2"></script>
+<script src="srs.js?v=1"></script>
 <script src="tro-ly.js?v=20261118b" defer></script>
-<script src="tai-khoan.js?v=10" defer></script>
+<script src="tai-khoan.js?v=11" defer></script>
 <style id="exam-css">
 /* Thi thử */
 #panel-exam{--navy:var(--c);--line:var(--border);--muted:var(--text-secondary);--ans:var(--c);--mark:#e8a317;--ok:#1e8449;--okbg:#e5f4e4;--bad:#c0392b;--badbg:#fbebeb;--soft:color-mix(in srgb,var(--c) 7%,var(--surface));--zh:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif}
