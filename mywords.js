@@ -90,6 +90,20 @@ function localLookup(han){
   var hit=null;DATA.forEach(function(d){if(!hit&&d.type==='word'&&d.han===han&&!/^\[MY\]/.test(d.lesson))hit=d});
   return hit;
 }
+function localVi(t){
+  var k=t.trim().toLowerCase();if(!k)return null;var best=null;
+  DATA.forEach(function(d){if(d.type!=='word'||/^\[(MY|GP)\]/.test(d.lesson||'')||!d.nghia)return;
+    var parts=String(d.nghia).toLowerCase().split(/\s*[;,/，；]\s*/).map(function(x){return x.replace(/\(.*?\)/g,'').replace(/^(là|to be)\s+/,'').trim()});
+    if(parts.indexOf(k)>=0&&(!best||d.han.length<best.han.length))best=d});
+  return best;
+}
+function fromData(d){return {han:d.han,pinyin:d.pinyin||'',nghia:d.nghia||'',pos:d.wordTypeLabel||'',ex:(d.examples||[]).slice(0,1)}}
+/* Nhập chữ Hán hoặc nghĩa Việt → trả về đủ Hán/pinyin/nghĩa (giáo trình trước, AI sau) */
+function resolve(text){
+  var t=text.trim(),isHan=/^[㐀-鿿豈-﫿]+$/.test(t),d=isHan?localLookup(t):localVi(t);
+  if(d)return Promise.resolve(fromData(d));
+  return aiFill(t).then(function(r){var l=r.han&&localLookup(r.han);if(l&&isHan===false)return fromData(l);r.pos=r.pos||'';r.ex=(l&&l.examples||[]).slice(0,1);return r});
+}
 function aiFill(text){
   var API=(window.TRO_LY_API||'https://tro-ly-tocfl.tranducthinh210401.workers.dev').replace(/\/$/,'');
   return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'translate',q:text.slice(0,120)})})
@@ -108,9 +122,9 @@ function render(){
   var h='<h2>Từ của tôi</h2><p class="mw-sub">Gặp từ nào chưa biết thì thêm vào đây. Mỗi danh sách là một “giáo trình” riêng: học bằng Flashcard, Quiz, Nghe viết, Gõ từ, Ghép cặp… như giáo trình thường, và từ mới tự vào lịch Ôn tập ngắt quãng. Lưu theo tài khoản đăng nhập.</p>';
   h+='<div class="mw-card"><div class="mw-row"><select id="mw-list" aria-label="Danh sách">'+ls.map(function(l){return '<option value="'+l.id+'"'+(l.id===curList?' selected':'')+'>'+esc(l.name)+' ('+liveWords().filter(function(w){return w.l===l.id}).length+')</option>'}).join('')+'</select>'
    +'<button class="mw-btn ghost" id="mw-newl">＋ Danh sách mới</button>'+(cur?'<button class="mw-btn ghost" id="mw-ren">Đổi tên</button><button class="mw-btn ghost danger" id="mw-dell">Xóa danh sách</button>':'')+'</div></div>';
-  h+='<div class="mw-card"><h3>Thêm từ mới</h3><div class="mw-row"><input id="mw-smart" placeholder="Gõ chữ Hán hoặc nghĩa tiếng Việt, rồi bấm “Tra &amp; điền”" autocomplete="off"><button class="mw-btn" id="mw-fill">✨ Tra &amp; điền</button></div>'
-   +'<div class="mw-grid"><label>Chữ Hán<input id="mw-han" placeholder="例：學習" autocomplete="off"></label><label>Pinyin<input id="mw-py" placeholder="xuéxí" autocomplete="off"></label><label class="w2">Nghĩa tiếng Việt<input id="mw-vi" placeholder="học tập" autocomplete="off"></label><label>Loại từ (tuỳ chọn)<input id="mw-pos" placeholder="động từ" autocomplete="off"></label></div>'
-   +'<div class="mw-row" style="margin-top:10px"><button class="mw-btn big" id="mw-add">Thêm vào danh sách</button><span class="mw-msg" id="mw-msg"></span></div></div>';
+  h+='<div class="mw-card"><h3>Thêm từ mới</h3><div class="mw-row"><input id="mw-smart" placeholder="Gõ chữ Hán hoặc nghĩa tiếng Việt, rồi bấm Enter" autocomplete="off"><button class="mw-btn big" id="mw-quick">✨ Thêm tự động</button></div><div class="mw-hint">Chỉ cần gõ chữ Hán <i>hoặc</i> nghĩa tiếng Việt — pinyin, nghĩa và ví dụ sẽ tự điền từ giáo trình hoặc nhờ Lona dịch.</div><details class="mw-more"><summary>Muốn tự điền/chỉnh tay?</summary><div class="mw-row" style="margin:8px 0"><button class="mw-btn" id="mw-fill">✨ Chỉ tra &amp; điền (xem trước)</button></div>'
+   +'<div class="mw-grid"><label>Chữ Hán<input id="mw-han" placeholder="例：學習" autocomplete="off"></label><label>Pinyin<input id="mw-py" placeholder="xuéxí" autocomplete="off"></label><label class="w2">Nghĩa tiếng Việt<input id="mw-vi" placeholder="học tập" autocomplete="off"></label><label>Loại từ (tuỳ chọn)<input id="mw-pos" placeholder="động từ" autocomplete="off"></label></div><div class="mw-row" style="margin-top:10px"><button class="mw-btn" id="mw-add">Thêm bản đã điền</button></div></details><div class="mw-row" style="margin-top:6px"><span class="mw-msg" id="mw-msg"></span></div></div>'
+   ;
   if(cur){
     h+='<div class="mw-card"><div class="mw-row" style="justify-content:space-between"><h3 style="margin:0">'+esc(cur.name)+' · '+liveWords().filter(function(w){return w.l===curList}).length+' từ</h3><input id="mw-q" class="mw-q" placeholder="Tìm trong danh sách…" value="'+esc(q)+'"></div>';
     if(liveWords().some(function(w){return w.l===curList})){
@@ -136,21 +150,34 @@ function wire(){
   $('mw-han').oninput=function(){var v=this.value.trim();if(!v)return;var d=localLookup(v);if(d){if(!$('mw-py').value)$('mw-py').value=d.pinyin||'';if(!$('mw-vi').value)$('mw-vi').value=d.nghia||'';if(!$('mw-pos').value)$('mw-pos').value=d.wordTypeLabel||''; msg('Từ này có trong giáo trình, đã điền sẵn.')}};
   var run=function(){
     var t=$('mw-smart').value.trim()||$('mw-han').value.trim();if(!t){msg('Hãy nhập chữ Hán hoặc nghĩa tiếng Việt vào ô tra.',1);return}
-    var d=/^[㐀-鿿豈-﫿]+$/.test(t)?localLookup(t):null;
-    if(d){$('mw-han').value=d.han;$('mw-py').value=d.pinyin||'';$('mw-vi').value=d.nghia||'';$('mw-pos').value=d.wordTypeLabel||'';msg('Đã điền từ giáo trình.');return}
     var b=$('mw-fill');b.disabled=true;b.textContent='Đang tra…';var my=++fillSeq;msg('');
-    aiFill(t).then(function(r){if(my!==fillSeq)return;if(r.han)$('mw-han').value=r.han;if(r.pinyin)$('mw-py').value=r.pinyin;if(r.nghia)$('mw-vi').value=r.nghia;msg('Đã điền — kiểm tra lại rồi bấm Thêm.')})
+    resolve(t).then(function(r){if(my!==fillSeq)return;$('mw-han').value=r.han||'';$('mw-py').value=r.pinyin||'';$('mw-vi').value=r.nghia||'';$('mw-pos').value=r.pos||'';msg('Đã điền — kiểm tra lại rồi bấm Thêm.')})
      .catch(function(e){msg(e&&/limit/.test(e.message)?'Hôm nay Lona đã hết lượt tra miễn phí, bạn tự điền nhé.':'Chưa tra được, bạn tự điền nhé.',1)})
-     .then(function(){b.disabled=false;b.innerHTML='✨ Tra &amp; điền'});
+     .then(function(){b.disabled=false;b.innerHTML='✨ Chỉ tra &amp; điền (xem trước)'});
   };
-  $('mw-fill').onclick=run;$('mw-smart').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();run()}};
+  $('mw-fill').onclick=run;
+  var busy=false;
+  function finishAdd(r){
+    ['mw-han','mw-py','mw-vi','mw-pos','mw-smart'].forEach(function(i){var e=$(i);if(e)e.value=''});
+    if(r)msg('');var e=$('mw-smart');e&&e.focus();
+  }
+  var quick=function(){
+    if(busy)return;var t=$('mw-smart').value.trim();
+    if(!t){msg('Gõ chữ Hán hoặc nghĩa tiếng Việt vào ô trên nhé.',1);return}
+    var qb=$('mw-quick');busy=true;qb.disabled=true;qb.textContent='Đang thêm…';msg('');
+    resolve(t).then(function(r){
+      if(!r.han||!r.nghia){msg('Chưa tra ra từ này, bạn mở "tự điền/chỉnh tay" để nhập nhé.',1);return}
+      var rr=window.MYW.add({han:r.han,pinyin:r.pinyin,nghia:r.nghia,pos:r.pos,ex:r.ex||[]},curList);finishAdd(rr);
+    }).catch(function(e){msg(e&&/limit/.test(e.message)?'Hôm nay Lona đã hết lượt tra miễn phí, bạn mở "tự điền/chỉnh tay" để nhập nhé.':'Chưa tra được (mạng?), bạn mở "tự điền/chỉnh tay" để nhập nhé.',1)})
+     .then(function(){busy=false;var q2=$('mw-quick');if(q2){q2.disabled=false;q2.innerHTML='✨ Thêm tự động'}});
+  };
+  $('mw-quick').onclick=quick;$('mw-smart').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();quick()}};
   $('mw-add').onclick=function(){
     var han=$('mw-han').value.trim(),vi=$('mw-vi').value.trim();
     if(!han){msg('Cần nhập chữ Hán.',1);return}if(!vi){msg('Cần nhập nghĩa tiếng Việt.',1);return}
     var ex=[],d=localLookup(han);if(d&&d.examples)ex=d.examples.slice(0,1);
     var r=window.MYW.add({han:han,pinyin:$('mw-py').value,nghia:vi,pos:$('mw-pos').value,ex:ex},curList);
-    ['mw-han','mw-py','mw-vi','mw-pos','mw-smart'].forEach(function(i){var e=$(i);if(e)e.value=''});
-    if(r)msg('');var e=$('mw-smart');e&&e.focus();
+    finishAdd(r);
   };
   root.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){delWord(b.dataset.del)}});
   root.querySelectorAll('.mw-spk').forEach(function(b){b.onclick=function(){try{playWord(b.dataset.say,b,{silent:true})}catch(e){}}});
@@ -178,6 +205,7 @@ function css(){
   +'.mw-row select{flex:1 1 200px}.mw-row #mw-smart{flex:1 1 220px}.mw-q{flex:1 1 160px;max-width:260px}'
   +'.mw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.mw-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--text-secondary)}.mw-grid .w2{grid-column:1/-1}.mw-grid input{width:100%}'
   +'.mw-btn{height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--c,#c9892b);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}.mw-btn.ghost{background:var(--surface-2,#f4f6fa);color:var(--text);border:1px solid var(--border-soft)}.mw-btn.danger{color:#d9473f}.mw-btn.big{height:46px;padding:0 26px;font-size:15px}.mw-btn[disabled]{opacity:.5}'
+  +'.mw-hint{font-size:13px;color:var(--text-tertiary,#888);margin:8px 2px 0}.mw-more{margin-top:10px}.mw-more summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--text-secondary,#666)}'
   +'.mw-msg{font-size:13.5px;font-weight:700}.mw-study{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:13.5px;color:var(--text)}.mw-chip{border:1px solid var(--border-soft);background:var(--surface-2,#f4f6fa);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}.mw-chip.srs{background:var(--c,#c9892b);color:#fff;border-color:transparent}'
   +'.mw-w{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--border-soft)}.mw-w:first-child{border-top:0}.mw-wt{flex:1;min-width:0}.mw-h{font-size:20px;font-weight:800;color:var(--text);margin-right:8px}.mw-p{font-weight:700;color:var(--c,#c9892b);font-size:14px}.mw-v{color:var(--text-secondary);font-size:14.5px;line-height:1.45}.mw-v i{font-style:normal;opacity:.8}'
   +'.mw-spk{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-soft);background:var(--surface-2,#fff);cursor:pointer;flex:none}.mw-x{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--text-secondary);font-size:16px;cursor:pointer;flex:none}.mw-x:hover{color:#d9473f;background:var(--surface-2,#f4f6fa)}.mw-empty{padding:18px 4px;color:var(--text-secondary);font-size:14.5px;line-height:1.55}'
