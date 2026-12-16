@@ -204,6 +204,7 @@ function translate(q,dir,signal){
   });
 }
 
+window.TRO_TRANSLATE=translate;  /* dùng chung cho tab Từ của tôi: worker → Google → MyMemory */
 /* ---------- Giọng đọc ---------- */
 var aud=null;
 function speak(txt,btn){

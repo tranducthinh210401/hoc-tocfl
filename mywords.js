@@ -105,13 +105,13 @@ function resolve(text){
   return aiFill(t).then(function(r){var l=r.han&&localLookup(r.han);if(l&&isHan===false)return fromData(l);r.pos=r.pos||'';r.ex=(l&&l.examples||[]).slice(0,1);return r});
 }
 function aiFill(text){
-  var API=(window.TRO_LY_API||'https://tro-ly-tocfl.tranducthinh210401.workers.dev').replace(/\/$/,'');
-  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'translate',q:text.slice(0,120)})})
-   .then(function(r){return r.json()}).then(function(j){
-     if(!j||!j.ok||!j.data)throw new Error(j&&j.error||'fail');var d=j.data,zh=/^[㐀-鿿豈-﫿]/.test(text.trim())||d.direction==='zh2vi';
-     return zh?{han:d.traditional||text.trim(),pinyin:d.pinyin||'',nghia:[d.translation].concat(d.alternatives||[]).filter(Boolean).slice(0,3).join('; ')}
-              :{han:d.translation||'',pinyin:d.pinyin||'',nghia:text.trim()};
-   });
+  var t=text.trim(),isHan=/[㐀-鿿豈-﫿]/.test(t),tr=window.TRO_TRANSLATE;
+  if(!tr)return Promise.reject(new Error('noapi'));
+  return tr(t.slice(0,120),isHan?'zh2vi':'vi2zh').then(function(r){
+    var alts=(r.alts||[]).filter(function(x){return x&&x!==r.text});
+    if(isHan)return {han:r.trad||t,pinyin:r.translit||'',nghia:[r.text].concat(alts).filter(Boolean).slice(0,3).join('; ')};
+    return {han:(r.trad||r.text||'').replace(/\s+/g,''),pinyin:r.translit||'',nghia:t};
+  });
 }
 function render(){
   if(!root)return;
