@@ -10835,7 +10835,7 @@ window.dkLookup = run;
 
 </script>
 <script src="firebase-config.js?v=2"></script>
-<script src="srs.js?v=3"></script>
+<script src="srs.js?v=4"></script>
 <script src="tro-ly.js?v=20261216a" defer></script>
 <script src="tai-khoan.js?v=12" defer></script>
 <style id="exam-css">
@@ -11411,6 +11411,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
       s.value=cur();
       s.addEventListener('change',function(){ apply(s.value,true); s.blur(); });
       g.appendChild(s); }); }
+  window.__setHanFont=function(v){apply(v==='sans'?'sans':'serif',true)};window.__getHanFont=cur;
   function init(){ buildOverrides(); inject(); apply(cur(),false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

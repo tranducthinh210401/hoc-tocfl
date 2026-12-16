@@ -116,7 +116,7 @@ function dash(){
   var days=['Hôm nay','Mai'],lbl=function(k){return k<2?days[k]:['CN','T2','T3','T4','T5','T6','T7'][new Date(t0+k*DAY).getDay()]};
   var ls=lessons(),books={},bo='';ls.forEach(function(l){var b=bookOf(l);if(!books[b]){books[b]=1;bo+='<option value="'+esc(b)+'">'+esc(bookName(b))+'</option>'}});
   var cur=(window.LESSON_SYNC&&LESSON_SYNC[0]&&LESSON_SYNC[0].bookSel.value)||'';
-  root.innerHTML='<h2>Ôn tập ngắt quãng</h2><p class="sr-sub">Từ nào bạn nhớ tốt thì sẽ hiện lại sau ngày càng lâu; từ nào quên thì hiện lại sớm. Lịch ôn được lưu theo tài khoản đăng nhập, đổi máy vẫn giữ nguyên.</p>'
+  root.innerHTML='<h2>Ôn tập ngắt quãng</h2><p class="sr-sub">Từ nào bạn nhớ tốt thì sẽ hiện lại sau ngày càng lâu; từ nào quên thì hiện lại sớm. Lịch ôn được lưu theo tài khoản đăng nhập, đổi máy vẫn giữ nguyên.</p><div class="sr-row" style="margin:0 0 10px">'+fontSel()+'</div>'
   +'<div class="sr-stats"><div class="sr-st due"><b>'+dueN+'</b><span>Cần ôn bây giờ</span></div><div class="sr-st"><b>'+all.length+'</b><span>Đã vào lịch ôn</span></div><div class="sr-st"><b>'+mature+'</b><span>Nhớ lâu (từ 21 ngày)</span></div><div class="sr-st"><b>'+tk.r+'</b><span>Đã ôn hôm nay</span></div></div>'
   +'<div class="sr-card"><div class="sr-row" style="justify-content:space-between"><h3 style="margin:0">Bắt đầu ôn</h3><button class="sr-btn sr-big" id="sr-go"'+(dueN?'':' disabled')+'>'+(dueN?'Ôn '+dueN+' từ':'Chưa có từ đến hạn')+'</button></div>'
   +(dueN?'':'<p class="sr-sub" style="margin:10px 0 0">'+(all.length?'Bạn đã ôn xong hôm nay! Quay lại khi có từ đến hạn, hoặc thêm từ mới bên dưới.':'Hãy thêm từ vào lịch ôn bên dưới, hoặc học Flashcard — mỗi từ bạn chấm Quên/Thuộc sẽ tự vào lịch.')+'</p>')+'</div>'
@@ -126,6 +126,7 @@ function dash(){
   function fill(){var b=bs.value;ls2.innerHTML=ls.filter(function(l){return bookOf(l)===b}).map(function(l){return '<option value="'+esc(l)+'">'+esc(l.replace(/^\[[^\]]+\]\s*📖?\s*/,''))+'</option>'}).join('')}
   if(cur&&bs.querySelector('option[value="'+cur+'"]'))bs.value=cur;fill();bs.onchange=fill;
   root.querySelector('#sr-go').onclick=startSession;
+  bindFont();
   root.querySelector('#sr-add').onclick=function(){
     var n=Math.max(1,Math.min(100,parseInt(root.querySelector('#sr-num').value,10)||10)),l=ls2.value,added=0;S.newPerDay=n;
     (typeof DATA!=="undefined"?DATA:[]).forEach(function(d){if(added<n&&d.type==='word'&&d.lesson===l&&d.han&&!S.cards[d.han]){S.cards[d.han]=fresh(d);added++}});
@@ -143,10 +144,17 @@ function next(){
   cur=S.cards[queue.shift()];shown=false;drawCard();
 }
 function ex(c){var x=c.x;return x&&x.han?'<div class="sr-ex"><div class="z">'+esc(x.han)+'</div>'+(x.pinyin?'<div class="p">'+esc(x.pinyin)+'</div>':'')+(x.vi?'<div class="v">'+esc(x.vi)+'</div>':'')+'</div>':''}
+function fontSel(){
+  var v=(window.__getHanFont&&window.__getHanFont())||'serif';
+  return '<select class="han-font-sel sr-font" aria-label="Kiểu chữ Hán"><option value="serif"'+(v==='serif'?' selected':'')+'>字 Chữ Hán đẹp</option><option value="sans"'+(v==='sans'?' selected':'')+'>字 Giống đề TOCFL</option></select>';
+}
+function bindFont(){
+  root.querySelectorAll('.sr-font').forEach(function(s){s.onchange=function(){if(window.__setHanFont)window.__setHanFont(s.value);s.blur()}});
+}
 function drawCard(){
   var pct=sess.total?Math.round(sess.done/sess.total*100):0;
-  var h='<div class="sr-prog"><i style="width:'+pct+'%"></i></div><div class="sr-row" style="justify-content:space-between;margin-bottom:6px"><span class="sr-sub" style="margin:0">Còn '+(queue.length+1)+' thẻ</span><button class="sr-btn ghost" id="sr-quit" style="height:34px;padding:0 14px">Thoát</button></div>';
-  h+='<div class="sr-card"><div class="sr-face"><div class="sr-han">'+esc(cur.h)+'</div><button class="sr-spk" id="sr-spk" aria-label="Nghe phát âm">🔊</button>';
+  var h='<div class="sr-prog"><i style="width:'+pct+'%"></i></div><div class="sr-row" style="justify-content:space-between;margin-bottom:6px"><span class="sr-sub" style="margin:0">Còn '+(queue.length+1)+' thẻ</span>'+fontSel()+'<button class="sr-btn ghost" id="sr-quit" style="height:34px;padding:0 14px">Thoát</button></div>';
+  h+='<div class="sr-card"><div class="sr-face"><div class="sr-han" id="sr-hanb" role="button" tabindex="0" title="Bấm để nghe" style="cursor:pointer">'+esc(cur.h)+'</div><button class="sr-spk" id="sr-spk" aria-label="Nghe phát âm">🔊</button>';
   if(shown)h+='<div class="sr-py">'+esc(cur.p)+'</div>'+(cur.w?'<span class="sr-ty">'+esc(cur.w)+'</span>':'')+'<div class="sr-vi">'+esc(cur.m)+'</div>'+ex(cur);
   h+='</div>';
   if(!shown)h+='<div style="text-align:center"><button class="sr-btn sr-big" id="sr-show">Hiện đáp án</button></div><div class="sr-hint">Phím Space để hiện đáp án</div>';
@@ -154,9 +162,10 @@ function drawCard(){
   h+='</div>';root.innerHTML=h;
   root.querySelector('#sr-quit').onclick=function(){cur=null;dash()};
   root.querySelector('#sr-spk').onclick=function(e){speak(e.currentTarget)};
+  root.querySelector('#sr-hanb').onclick=function(){speak(root.querySelector('#sr-spk'))};
   var sh=root.querySelector('#sr-show');if(sh)sh.onclick=reveal;
   root.querySelectorAll('.sr-g').forEach(function(b){b.onclick=function(){rate(+b.dataset.g)}});
-  if(!shown)speak(root.querySelector('#sr-spk'),true);
+  bindFont();
 }
 function speak(btn,quiet){try{if(typeof playWord==='function')playWord(cur.h,btn,{silent:!!quiet,rate:1})}catch(e){}}
 function reveal(){if(!cur||shown)return;shown=true;drawCard()}
