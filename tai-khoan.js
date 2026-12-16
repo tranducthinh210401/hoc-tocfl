@@ -9,7 +9,7 @@ var FB='https://www.gstatic.com/firebasejs/10.14.1/';
 var ZALO='0939509695';
 
 /* Các khóa localStorage được đồng bộ */
-function synced(k){return /^(tv_flashcard_v1|tv_talk_v1|tv_dict_v1|wrCfg|ta_chat|ta_hist|hg-hide3|hg-mus|acc_study|acc_state|acc_srs|hoctocfl-theme|[a-z]{2}-best)$/.test(k)}
+function synced(k){return /^(tv_flashcard_v1|tv_talk_v1|tv_dict_v1|wrCfg|ta_chat|ta_hist|hg-hide3|hg-mus|acc_study|acc_state|acc_srs|acc_mywords|hoctocfl-theme|[a-z]{2}-best)$/.test(k)}
 var BEST=/-best$/;
 var TKEY='tk_t';             /* mốc thời gian sửa cục bộ từng khóa */
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -51,6 +51,7 @@ function pick(k,l,r){      /* l = cục bộ {v,t}, r = từ xa {v,t}; trả v�
   if(BEST.test(k)){var x=parseInt(l.v,10)||0,y=parseInt(r.v,10)||0;return String(Math.max(x,y))}
   if(k==='acc_study'){try{var A=JSON.parse(l.v),B=JSON.parse(r.v),o={};Object.keys(A).concat(Object.keys(B)).forEach(function(d){o[d]=Math.max(A[d]||0,B[d]||0)});return JSON.stringify(o)}catch(e){return l.v}}
   if(k==='tv_flashcard_v1')return mergeFlash(l.v,r.v,l.t>=r.t);
+  if(k==='acc_mywords'){try{var A=JSON.parse(l.v),B=JSON.parse(r.v);function um(a,b){var m={};(a||[]).concat(b||[]).forEach(function(x){var y=m[x.id];if(!y||(x.u||x.a||0)>=(y.u||y.a||0))m[x.id]=x});return Object.keys(m).map(function(i){return m[i]})}return JSON.stringify({lists:um(A.lists,B.lists),words:um(A.words,B.words),last:(A.t||0)>=(B.t||0)?A.last:B.last,t:Math.max(A.t||0,B.t||0)})}catch(e){return l.t>r.t?l.v:r.v}}
   if(k==='acc_srs'){try{var A=JSON.parse(l.v),B=JSON.parse(r.v),c={};Object.keys(A.cards||{}).concat(Object.keys(B.cards||{})).forEach(function(w){var a=(A.cards||{})[w],b=(B.cards||{})[w];c[w]=!a?b:!b?a:((a.t||0)>=(b.t||0)?a:b)});var lg={};Object.keys(A.log||{}).concat(Object.keys(B.log||{})).forEach(function(d){var x=(A.log||{})[d]||{r:0,n:0},y=(B.log||{})[d]||{r:0,n:0};lg[d]={r:Math.max(x.r,y.r),n:Math.max(x.n,y.n)}});return JSON.stringify({cards:c,log:lg,newPerDay:(A.t||0)>=(B.t||0)?A.newPerDay:B.newPerDay,t:Math.max(A.t||0,B.t||0)})}catch(e){return l.t>r.t?l.v:r.v}}
   return l.t>r.t?l.v:r.v;
 }

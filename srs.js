@@ -39,6 +39,8 @@ window.SRS={
       if(g==='quen')grade(c,0);else if(c.d<=Date.now())grade(c,2);
       save();refreshBadge()}catch(e){}
   },
+  add:function(w){if(!w||!w.han||S.cards[w.han])return false;S.cards[w.han]=fresh(w);var k=dayKey();S.log[k]=S.log[k]||{r:0,n:0};S.log[k].n++;save();refreshBadge();return true},
+  reindex:function(){IDX=null},
   count:function(){return due().length}
 };
 

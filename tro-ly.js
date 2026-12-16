@@ -482,13 +482,17 @@ function transHtml(lines){
   if(paras.length)h+='<div class="ta-trans">'+paras.map(function(p){return '<p>'+inl(p)+'</p>'}).join('')+'</div>';
   return h;
 }
+function mwBtn(han,py,vi,pos){
+  han=(han||'').replace(new RegExp('[^'+ZH+']','g'),'');if(!han)return '';
+  return '<button type="button" class="mw-addbtn ta-mw" title="Thêm vào Từ của tôi" data-han="'+esc(han)+'" data-py="'+esc((py||'').replace(/^\/|\/$/g,''))+'" data-vi="'+esc(vi||'')+'" data-pos="'+esc(pos||'')+'">＋ Từ của tôi</button>';
+}
 function vocabHtml(lines){
   var items=bullets(lines),rows='',extra='';
   items.forEach(function(x){
     var e=splitExample(x.t);
     if(e){
       var vi=e.vi||'',typ='',k=vi.split(/\s*[·•]\s*/);if(k.length>1){typ=k.pop();vi=k.join(' · ')}
-      rows+='<div class="ta-vr"><div class="ta-vr-t"><span class="ta-vr-zh">'+zhSpan(esc(e.zh))+'</span>'+(e.py?'<span class="ta-vr-py">/'+esc(e.py.replace(/^\/|\/$/g,''))+'/</span>':'')+(typ?'<span class="ta-vr-ty">'+inl(typ)+'</span>':'')+'<div class="ta-vr-vi">'+inl(vi)+'</div></div>'+spkBtn(e.zh.replace(new RegExp('[^'+ZH+']','g'),''))+'</div>';
+      rows+='<div class="ta-vr"><div class="ta-vr-t"><span class="ta-vr-zh">'+zhSpan(esc(e.zh))+'</span>'+(e.py?'<span class="ta-vr-py">/'+esc(e.py.replace(/^\/|\/$/g,''))+'/</span>':'')+(typ?'<span class="ta-vr-ty">'+inl(typ)+'</span>':'')+'<div class="ta-vr-vi">'+inl(vi)+'</div></div>'+spkBtn(e.zh.replace(new RegExp('[^'+ZH+']','g'),''))+mwBtn(e.zh,e.py,vi,typ.replace(/<[^>]*>/g,''))+'</div>';
     }else extra+='<p>'+inl(x.t)+'</p>';
   });
   return rows+(extra?'<div class="ta-small">'+extra+'</div>':'');
@@ -511,7 +515,7 @@ function richHtml(text){
     var hm=P.head.match(/\*\*\s*([^*]+?)\s*\*\*\s*(\/[^\/]+\/)?\s*(.*)$/),zh=hm?hm[1]:'',py=hm&&hm[2]?hm[2]:'',tail=hm?hm[3]:'';
     var badges=tail.split(/[·•|]/).map(function(x){return x.replace(/^[\s,]+|[\s,]+$/g,'')}).filter(Boolean);
     var pm=py?'':(tail.match(/\/[^\/]+\//)||[''])[0];if(pm){py=pm;badges=badges.map(function(x){return x.replace(pm,'').trim()}).filter(Boolean)}
-    h+='<div class="ta-hd"><div class="ta-hd-t"><span class="ta-hd-zh">'+zhSpan(esc(zh))+'</span>'+(py?'<span class="ta-hd-py">'+esc(py)+'</span>':'')+'</div>'+spkBtn(zh.replace(new RegExp('[^'+ZH+']','g'),''))+'</div>'+(badges.length?'<div class="ta-badges">'+badges.map(function(b){return '<span>'+inl(b)+'</span>'}).join('')+'</div>':'');
+    h+='<div class="ta-hd"><div class="ta-hd-t"><span class="ta-hd-zh">'+zhSpan(esc(zh))+'</span>'+(py?'<span class="ta-hd-py">'+esc(py)+'</span>':'')+'</div>'+spkBtn(zh.replace(new RegExp('[^'+ZH+']','g'),''))+mwBtn(zh,py,badges.length>1?badges.slice(1).join('; '):badges.join('; '),badges.length>1&&badges[0].length<=10?badges[0]:'')+'</div>'+(badges.length?'<div class="ta-badges">'+badges.map(function(b){return '<span>'+inl(b)+'</span>'}).join('')+'</div>':'');
   }
   P.secs.forEach(function(s){
     var body=s.lines.join('\n').trim();
@@ -537,7 +541,7 @@ function richHtml(text){
   });
   return h+'</div>';
 }
-var RICH_CSS='.ta-m.a.rich{padding:0;background:transparent;border:0;box-shadow:none;max-width:100%;white-space:normal;align-self:stretch}'
+var RICH_CSS='.ta-mw{border:1px solid var(--border-soft,rgba(0,0,0,.15));background:transparent;color:inherit;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex:none}.ta-mw:hover{background:rgba(201,137,43,.15)}.ta-m.a.rich{padding:0;background:transparent;border:0;box-shadow:none;max-width:100%;white-space:normal;align-self:stretch}'
 +'.ta-rich{display:flex;flex-direction:column;gap:10px;background:var(--surface,#fff);border:1px solid var(--border-soft,rgba(0,0,0,.08));border-radius:20px 20px 20px 6px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}'
 +'.ta-who{display:flex;align-items:center;gap:8px;font-size:14px}.ta-who img{width:30px;height:30px;border-radius:50%;object-fit:cover}.ta-who b{font-weight:800}'
 +'.ta-rich .ta-p{margin:0;font-size:14.5px;line-height:1.55}'
