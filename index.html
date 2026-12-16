@@ -5010,12 +5010,22 @@ function playWordTTS(han, btn, opts){
     if(n < 0 || n >= deck.length) return;
     idx = n; render(); autoRead();
   }
+  let gradeBusy = false;
   function grade(g){
+    if(gradeBusy) return;
     const it = deck[idx]; if(!it) return;
     rateWord(it, g); save();
     if(g === 'thuoc'){ const k = kOf(it); for(let i = deck.length - 1; i > idx; i--) if(kOf(deck[i]) === k) deck.splice(i, 1); }
-    if(idx < deck.length - 1){ idx++; render(); autoRead(); }
-    else { renderMeta(); showDone(); }          // hết lượt: màn hình hoàn thành cho ôn lại tiếp các từ chưa Thuộc
+    const advance = () => {
+      if(idx < deck.length - 1){ idx++; render(); autoRead(); }
+      else { renderMeta(); showDone(); }          // hết lượt: màn hình hoàn thành cho ôn lại tiếp các từ chưa Thuộc
+    };
+    /* Bấm Quên/Thuộc: đọc từ đó, đọc xong mới sang thẻ kế (an toàn: tối đa 5 giây) */
+    gradeBusy = true;
+    let fin = false, safety = 0;
+    const go = () => { if(fin) return; fin = true; clearTimeout(safety); gradeBusy = false; advance(); };
+    safety = setTimeout(go, 5000);
+    try{ stopSpeech(); playWord(it.han, speak, {silent: true, onEnd: go}); }catch(e){ go(); }
   }
   function setAutoUI(){
     btnAuto.classList.toggle('on', !!S.auto);
