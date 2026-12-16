@@ -10332,6 +10332,7 @@ function pinyinOf(text){
   segmentHan(text).forEach(function(g){ if(g.han) s += (s && !/[\s(]$/.test(s) ? ' ' : '') + wordPy(g.t); else s += (/[，。！？、；：,.!?;:）)」』]/.test(g.t) ? '' : ' ') + g.t; });
   return s.replace(/\s+/g, ' ').replace(/\s+([，。！？、；：,.!?;:）)」』])/g, '$1').trim();
 }
+window.pinyinOf=pinyinOf;
 function localGroup(hanKey){
   buildIdx(); var l = IDX.byHan.get(hanKey); if(!l || !l.length) return null;
   var gl = [], gs = {}; l.forEach(function(o){ var t = String(o.d.nghia || '').trim(), k = stripAcc(t); if(t && !gs[k]){ gs[k] = 1; gl.push(t); } });
@@ -10835,7 +10836,7 @@ window.dkLookup = run;
 
 </script>
 <script src="firebase-config.js?v=2"></script>
-<script src="srs.js?v=5"></script>
+<script src="srs.js?v=7"></script>
 <script src="tro-ly.js?v=20261216b" defer></script>
 <script src="tai-khoan.js?v=12" defer></script>
 <style id="exam-css">

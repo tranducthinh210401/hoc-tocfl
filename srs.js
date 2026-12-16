@@ -87,6 +87,7 @@ var css=document.createElement('style');css.textContent=''
 +'.sr-face{text-align:center;padding:26px 12px 18px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}'
 +'.sr-han{font-family:var(--han-font,"Noto Serif TC","PMingLiU",serif);font-size:clamp(44px,9vw,76px);font-weight:600;line-height:1.2;color:var(--text);word-break:break-all}'
 +'.sr-py{font-weight:800;font-size:20px;color:var(--c,#2a7fbf)}.sr-vi{font-size:19px;color:var(--text);font-weight:600;line-height:1.5;max-width:560px}.sr-ty{display:inline-block;background:var(--surface-2,#f4f6fa);border:1px solid var(--border-soft);border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700;color:var(--text-secondary)}'
++'.sr-exh{display:flex;align-items:center;justify-content:space-between;gap:10px}.sr-ex .v:empty{display:none}'
 +'.sr-ex{margin-top:6px;padding:10px 14px;border-radius:14px;background:var(--surface-2,#f4f6fa);text-align:left;max-width:560px;width:100%}.sr-ex .z{font-size:18px;font-weight:700;color:var(--text)}.sr-ex .p{font-size:13.5px;color:var(--c,#2a7fbf);font-weight:700}.sr-ex .v{font-size:14px;color:var(--text-secondary)}'
 +'.sr-spk{width:44px;height:44px;border-radius:50%;border:1px solid var(--border-soft);background:var(--surface-2,#fff);cursor:pointer;font-size:18px}'
 +'.sr-grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.sr-g{border:0;border-radius:16px;padding:10px 4px 9px;cursor:pointer;font:inherit;color:#fff;display:flex;flex-direction:column;gap:2px;align-items:center}.sr-g b{font-size:15px}.sr-g span{font-size:12px;opacity:.92;font-weight:700}'
@@ -143,7 +144,24 @@ function next(){
   if(!queue.length)return finish();
   cur=S.cards[queue.shift()];shown=false;drawCard();
 }
-function ex(c){var x=c.x;return x&&x.han?'<div class="sr-ex"><div class="z">'+esc(x.han)+'</div>'+(x.pinyin?'<div class="p">'+esc(x.pinyin)+'</div>':'')+(x.vi?'<div class="v">'+esc(x.vi)+'</div>':'')+'</div>':''}
+function exPy(x){
+  var p=(x.pinyin||'').trim();if(p)return p;
+  try{if(typeof window.pinyinOf==='function')return window.pinyinOf(x.han)||''}catch(e){}
+  return '';
+}
+function ex(c){var x=c.x;if(!x||!x.han)return '';
+  var p=exPy(x);
+  return '<div class="sr-ex"><div class="sr-exh"><div class="z">'+esc(x.han)+'</div><button class="sr-spk sr-exspk" id="sr-exspk" aria-label="Nghe câu ví dụ" style="width:34px;height:34px;font-size:14px;flex:none">🔊</button></div>'
+   +(p?'<div class="p">'+esc(p)+'</div>':'')+'<div class="v" id="sr-exv">'+esc(x.vi||'')+'</div></div>';
+}
+/* Ví dụ chưa có nghĩa tiếng Việt thì nhờ chuỗi dịch của Lona điền, rồi lưu lại */
+function fillExVi(){
+  var c=cur;if(!c||!c.x||!c.x.han||c.x.vi||!window.TRO_TRANSLATE)return;
+  window.TRO_TRANSLATE(c.x.han.slice(0,120),'zh2vi').then(function(r){
+    if(!r||!r.text)return;c.x.vi=String(r.text);save();
+    if(cur===c){var e=root.querySelector('#sr-exv');if(e)e.textContent=c.x.vi}
+  }).catch(function(){});
+}
 function fontSel(){
   var v=(window.__getHanFont&&window.__getHanFont())||'serif';
   return '<select class="han-font-sel sr-font" aria-label="Kiểu chữ Hán"><option value="serif"'+(v==='serif'?' selected':'')+'>字 Chữ Hán đẹp</option><option value="sans"'+(v==='sans'?' selected':'')+'>字 Giống đề TOCFL</option></select>';
@@ -166,6 +184,7 @@ function drawCard(){
   var sh=root.querySelector('#sr-show');if(sh)sh.onclick=reveal;
   root.querySelectorAll('.sr-g').forEach(function(b){b.onclick=function(){rate(+b.dataset.g)}});
   bindFont();
+  var es=root.querySelector('#sr-exspk');if(es){es.onclick=function(e){e.stopPropagation();try{if(typeof playWord==='function')playWord(cur.x.han,es,{rate:1})}catch(_){}};fillExVi()}
 }
 function speak(btn,quiet){try{if(typeof playWord==='function')playWord(cur.h,btn,{silent:!!quiet,rate:1})}catch(e){}}
 function reveal(){if(!cur||shown)return;shown=true;drawCard();speak(root.querySelector('#sr-spk'))}
