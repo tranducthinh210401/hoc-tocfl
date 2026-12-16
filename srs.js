@@ -168,7 +168,7 @@ function drawCard(){
   bindFont();
 }
 function speak(btn,quiet){try{if(typeof playWord==='function')playWord(cur.h,btn,{silent:!!quiet,rate:1})}catch(e){}}
-function reveal(){if(!cur||shown)return;shown=true;drawCard()}
+function reveal(){if(!cur||shown)return;shown=true;drawCard();speak(root.querySelector('#sr-spk'))}
 function rate(g){
   if(!cur)return;var c=cur;grade(c,g);save();refreshBadge();sess.done++;
   if(g===0){sess.again++;var at=Math.min(queue.length,3);queue.splice(at,0,c.h);sess.total++;}   /* thẻ "Lại" quay lại sau vài thẻ nữa */
