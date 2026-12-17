@@ -185,7 +185,7 @@
     function run(idxs, attempt) {
       var payload = idxs.map(function (i) { return v.lines[i][2]; });
       return api('vtrans', { lines: payload, trad: true }).then(function (j) {
-        if (!j.ok) { errCode = j.error || 'fail'; failed++; return; }
+        if (!j.ok) { errCode = j.error || 'fail'; failed++; return fallback(idxs); }   /* AI lỗi/hết lượt → dịch từng câu bằng Google Dịch để vẫn có nghĩa Việt */
         var items = j.data.items || [];
         if (items.length !== idxs.length && attempt < 1 && idxs.length > 1) {      /* lệch số dòng: chia đôi thử lại */
           var m = Math.ceil(idxs.length / 2);
@@ -202,8 +202,20 @@
         v.u = Date.now(); saveSoon();
       });
     }
+    function fallback(idxs) {
+      var tr = window.TRO_TRANSLATE; if (!tr) return;
+      var q = idxs.slice(), ok = 0;
+      function worker() {
+        if (!q.length) return Promise.resolve();
+        var li = q.shift();
+        return tr(v.lines[li][2].slice(0, 160), 'zh2vi').then(function (r) {
+          if (r && r.text) { v.lines[li][3] = String(r.text); ok++; paint(li); }
+        }).catch(function () {}).then(worker);
+      }
+      return Promise.all([worker(), worker(), worker(), worker()]).then(function () { if (ok) { errCode = ''; v.u = Date.now(); saveSoon(); } });
+    }
     function next() {
-      if (bi >= batches.length || errCode === 'limit') { translating = false; saveSoon(); status(); return; }
+      if (bi >= batches.length) { translating = false; saveSoon(); status(); return; }
       var b = batches[bi++];
       status(); run(b, 0).then(function () { next(); });
     }
