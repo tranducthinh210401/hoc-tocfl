@@ -1291,6 +1291,7 @@
     linear-gradient(-45deg,transparent calc(50% - .5px),var(--border-soft) 50%,transparent calc(50% + .5px));
     background-size:1px 100%,100% 1px,100% 100%,100% 100%;background-position:50% 0,0 50%,0 0,0 0;background-repeat:no-repeat;transition:border-color .15s,box-shadow .15s;}
   .wr-cell.cur{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-tint);}
+  .wr-cell{touch-action:none;}
   .wr-cell svg{display:block;touch-action:none;}
   .wr-acts{display:flex;gap:10px;justify-content:center;margin-top:16px;}
   .wr-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:12px;}
@@ -5243,7 +5244,7 @@ function playWordTTS(han, btn, opts){
     let outline = cfg.outline !== false, whole = cfg.whole !== false, maxN = cfg.maxN || 4;
     const saveCfg = () => { try { localStorage.setItem('wrCfg', JSON.stringify({outline, whole, maxN})); } catch(e){} };
     const HW_SRCS = ['hanzi-writer.min.js', HW_SRC, 'https://unpkg.com/hanzi-writer@3.5.0/dist/hanzi-writer.min.js'];
-    const DATA_SRCS = ['https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/', 'https://unpkg.com/hanzi-writer-data@2.0/', 'https://fastly.jsdelivr.net/npm/hanzi-writer-data@2.0/'];
+    const DATA_SRCS = ['hanzi-strokes/', 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/', 'https://unpkg.com/hanzi-writer-data@2.0/', 'https://fastly.jsdelivr.net/npm/hanzi-writer-data@2.0/'];
     const tryScript = src => new Promise((res, rej) => {
       const sc = document.createElement('script'); let done = false;
       const fin = ok => { if(done) return; done = true; clearTimeout(tm); if(ok && window.HanziWriter) res(window.HanziWriter); else { sc.remove(); rej(new Error('load')); } };
@@ -5354,6 +5355,7 @@ function playWordTTS(han, btn, opts){
       if(my !== token) return;
       const cells = q('wr-cv').children;
       Array.from(cells).forEach((c, i) => c.classList.toggle('cur', i === quizAt));
+      if(quizAt > 0 && cells[quizAt]){ try{ cells[quizAt].scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(e){} }   /* điện thoại: các ô xếp dọc, tự cuộn tới chữ kế tiếp */
       const w = writers[quizAt]; if(!w) return;
       w.quiz({ onComplete: () => {
         if(my !== token) return;
@@ -11451,7 +11453,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   html body .panel:not(#panel-reflex) .toolbar .tb-brand .tb-fn{font-size:15px!important;padding-left:9px!important;}
 }
 @media (min-width:761px) and (max-width:1099px){
-  html body .panel:not(#panel-reflex) .toolbar > .sel-group{flex:1 1 100%;flex-wrap:nowrap;gap:6px;}
+  html body .panel:not(#panel-reflex) .toolbar > .sel-group{flex:1 1 100%;flex-wrap:nowrap;gap:6px;min-width:0;max-width:100%;}
   html body .panel:not(#panel-reflex) .toolbar > .sel-group select{flex:1 1 0;min-width:0;width:auto;max-width:none;height:34px;font-size:12.5px;padding:0 6px 0 10px;text-overflow:ellipsis;white-space:nowrap;}
   html body .panel:not(#panel-reflex) .toolbar > .sel-group select.han-font-sel{grid-column:auto;}
 }
