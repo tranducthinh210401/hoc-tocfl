@@ -27,12 +27,12 @@
   }
   var ERR = {
     bad_url: 'Link chưa đúng. Hãy dán link YouTube dạng youtube.com/watch?v=… hoặc youtu.be/…',
-    no_caption: 'Video này không có phụ đề mà web lấy được. Hãy chọn video có phụ đề tiếng Trung (CC) bật sẵn.',
+    no_caption: 'Web không lấy được phụ đề của video này. Nếu video có phụ đề tiếng Trung thì bạn dán thủ công ở khung bên dưới.',
     too_long: 'Video dài hơn giới hạn (tối đa 20 phút/video). Hãy chọn video ngắn hơn.',
     limit: 'Hôm nay bạn đã dùng hết lượt tạo video. Mai quay lại nhé.',
     unavailable: 'Video này không còn hoặc bị riêng tư.',
-    blocked: 'YouTube đang chặn việc lấy phụ đề video này. Thử video khác hoặc thử lại sau.',
-    caption_fail: 'Lấy phụ đề thất bại, bạn thử lại sau nhé.',
+    blocked: 'YouTube đang chặn máy chủ của web khi lấy phụ đề tự động. Bạn dán phụ đề thủ công ở khung bên dưới nhé (30 giây là xong).',
+    caption_fail: 'Lấy phụ đề tự động thất bại. Bạn dán phụ đề thủ công ở khung bên dưới nhé.',
     net: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
     fail: 'Có lỗi khi xử lý, bạn thử lại sau nhé.'
   };
@@ -76,6 +76,8 @@
       '.vd-btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:999px}.vd-btn.on{background:color-mix(in srgb,var(--vd) 16%,var(--surface,#fff));border-color:var(--vd);color:var(--vd)}',
       '.vd-msg{font-size:13.5px;margin-top:10px;font-weight:600}.vd-msg.err{color:#d93025}.vd-msg.ok{color:#1e8e3e}',
       '.vd-bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--vd) 15%,transparent);overflow:hidden;margin-top:10px}.vd-bar i{display:block;height:100%;width:0;background:var(--vd);transition:width .3s}',
+      '.vd-more{margin-top:12px}.vd-more summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--vd)}.vd-steps{margin:8px 0 10px;padding-left:20px;font-size:13px;line-height:1.55;color:var(--text-secondary,#6e6e73)}',
+      '.vd-ta{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--border,#d6d9df);background:var(--surface,#fff);color:inherit;padding:10px 12px;font-size:14px;font-family:inherit;resize:vertical}',
       '.vd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}',
       '.vd-item{position:relative;cursor:pointer;padding:0;overflow:hidden;transition:transform .12s}.vd-item:hover{transform:translateY(-2px)}',
       '.vd-th{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0003}',
@@ -117,7 +119,11 @@
       + '<div class="vd-card vd-create"><b class="t">Biến video YouTube thành bài luyện nghe</b>'
       + '<p>Dán link video có phụ đề tiếng Trung. Web tách câu, thêm pinyin từng từ, dịch nghĩa tiếng Việt và lưu vào tài khoản của bạn. Tối đa 20 phút/video.</p>'
       + '<div class="vd-row"><input class="vd-in" id="vd-url" placeholder="Dán link YouTube (vd: https://www.youtube.com/watch?v=...)" autocomplete="off" inputmode="url"><button class="vd-btn pri" id="vd-go">✨ Tạo bài học</button></div>'
-      + '<div class="vd-bar" id="vd-bar" hidden><i></i></div><div class="vd-msg" id="vd-msg"></div></div>'
+      + '<div class="vd-bar" id="vd-bar" hidden><i></i></div><div class="vd-msg" id="vd-msg"></div>'
+      + '<details class="vd-more" id="vd-manual"><summary>Không lấy được tự động? Dán phụ đề thủ công</summary>'
+      + '<ol class="vd-steps"><li>Mở video trên YouTube, bấm <b>…Thêm</b> dưới video → <b>Hiện bản chép lời</b>.</li><li>Chọn ngôn ngữ chép lời là tiếng Trung, rồi bôi đen toàn bộ chữ (có cả mốc thời gian) và sao chép.</li><li>Dán vào khung dưới đây (cũng nhận file .srt / .vtt dán vào) rồi bấm Tạo.</li></ol>'
+      + '<textarea class="vd-ta" id="vd-paste" rows="7" placeholder="0:00&#10;大家好，我叫麥克。&#10;0:03&#10;我今年二十二歲。"></textarea>'
+      + '<div class="vd-row" style="margin-top:8px"><button class="vd-btn pri" id="vd-mgo">Tạo từ phụ đề đã dán</button></div><div class="vd-msg" id="vd-mmsg"></div></details></div>'
       + (list.length ? '<div class="vd-grid">' + list.map(function (v) {
         var done = v.lines.filter(function (l) { return l[3]; }).length;
         return '<div class="vd-card vd-item" data-id="' + esc(v.id) + '"><img class="vd-th" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.id) + '/mqdefault.jpg"><button class="vd-del" data-del="' + esc(v.id) + '" aria-label="Xóa video">✕</button>'
@@ -125,6 +131,7 @@
       }).join('') + '</div>' : '<div class="vd-empty">Chưa có video nào. Dán link YouTube ở trên để tạo bài học đầu tiên.</div>')
       + '</div>';
     var go = $('vd-go'), inp = $('vd-url');
+    $('vd-mgo').onclick = createManual;
     go.onclick = create; inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); create(); } };
     root.querySelectorAll('.vd-item').forEach(function (el) {
       el.onclick = function (e) { if (e.target.closest('[data-del]')) return; openLesson(el.dataset.id); };
@@ -144,12 +151,70 @@
     m.className = 'vd-msg' + (kind ? ' ' + kind : ''); m.textContent = txt || '';
   }
 
+
+  /* ---------- dán phụ đề thủ công (SRT / VTT / bản chép lời của YouTube) ---------- */
+  function toSec(x) { var p = x.replace(',', '.').split(':').map(parseFloat), t = 0; p.forEach(function (n) { t = t * 60 + (n || 0); }); return t; }
+  var TS = '(?:\\d{1,2}:)?\\d{1,2}:\\d{2}(?:[.,]\\d{1,3})?';
+  function parseTranscript(text) {
+    var cues = [], lines = String(text || '').replace(/\r/g, '').split('\n'), i, m;
+    var arrow = new RegExp('^\\s*(' + TS + ')\\s*-->\\s*(' + TS + ')');
+    var hasArrow = lines.some(function (l) { return arrow.test(l); });
+    if (hasArrow) {                                   /* SRT / VTT: có "00:00:01,000 --> 00:00:03,000" */
+      var cur = null;
+      lines.forEach(function (l) {
+        if ((m = l.match(arrow))) { cur = { s: toSec(m[1]), e: toSec(m[2]), t: '' }; cues.push(cur); return; }
+        if (!cur) return;
+        if (!l.trim()) { cur = null; return; }
+        if (/^\d+$/.test(l.trim()) || /^WEBVTT|^NOTE/.test(l)) return;
+        cur.t += (cur.t ? ' ' : '') + l.replace(/<[^>]+>/g, '').trim();
+      });
+    } else {                                          /* chép lời YouTube: "0:05" rồi dòng chữ, hoặc "0:05 chữ" */
+      var lone = new RegExp('^\\s*(' + TS + ')\\s*$'), inl = new RegExp('^\\s*(' + TS + ')\\s+(\\S.*)$'), c2 = null;
+      lines.forEach(function (l) {
+        if ((m = l.match(lone))) { c2 = { s: toSec(m[1]), t: '' }; cues.push(c2); return; }
+        if ((m = l.match(inl))) { c2 = { s: toSec(m[1]), t: m[2].trim() }; cues.push(c2); return; }
+        if (c2 && l.trim()) c2.t += (c2.t ? ' ' : '') + l.trim();
+      });
+      cues.forEach(function (c, k) { var nx = cues[k + 1]; c.e = nx && nx.s > c.s ? nx.s : c.s + 4; });
+    }
+    cues = cues.filter(function (c) { return c.t && /[㐀-鿿豈-﫿]/.test(c.t); });
+    /* ghép mảnh ngắn chưa có dấu câu thành câu */
+    var out = [], prev = null, END = /[。！？!?….]["”」』）)]?$/;
+    cues.forEach(function (c) {
+      if (prev && !END.test(prev.t) && prev.t.length < 22 && c.s - prev.e < 1.0) { prev.t += c.t; prev.e = c.e; return; }
+      prev = { s: c.s, e: c.e, t: c.t }; out.push(prev);
+    });
+    return out.slice(0, 500).map(function (c) { return [Math.round(c.s * 10) / 10, Math.round(c.e * 10) / 10, c.t, '']; });
+  }
+  function idOf(u) { u = String(u || '').trim(); if (/^[\w-]{11}$/.test(u)) return u; var m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/); return m ? m[1] : ''; }
+  function addVideo(id, title, author, lines) {
+    var old = S.videos.filter(function (v) { return v.id === id && !v.x; })[0];
+    var v = old || { id: id, a: Date.now() };
+    v.t = title || v.t || ('Video ' + id); v.au = author || v.au || ''; v.u = Date.now(); v.x = 0; v.sp = 1;
+    v.lines = lines;
+    S.videos = S.videos.filter(function (x) { return x.id !== v.id; });
+    S.videos.unshift(v);
+    var keep = vids(); if (keep.length > MAXV) { var drop = {}; keep.slice(MAXV).forEach(function (x) { drop[x.id] = 1; }); S.videos = S.videos.filter(function (x) { return !drop[x.id]; }); }
+    save(); openLesson(v.id);
+  }
+  function createManual() {
+    var id = idOf($('vd-url').value), txt = $('vd-paste').value, mm = $('vd-mmsg');
+    if (!id) { mm.className = 'vd-msg err'; mm.textContent = 'Dán link YouTube vào ô phía trên trước nhé.'; return; }
+    var lines = parseTranscript(txt);
+    if (lines.length < 2) { mm.className = 'vd-msg err'; mm.textContent = 'Chưa đọc được phụ đề. Cần có mốc thời gian (0:05) và chữ Hán. Bạn kiểm tra lại đoạn đã dán.'; return; }
+    var b = $('vd-mgo'); b.disabled = true; mm.className = 'vd-msg'; mm.textContent = 'Đang tạo bài học…';
+    var done = function (t, a) { b.disabled = false; addVideo(id, t, a, lines); };
+    /* lấy tên video (nếu mạng cho phép), không được thì đặt tên mặc định */
+    var tm = setTimeout(function () { done('', ''); done = function () {}; }, 3500);
+    fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(tm); done(j && j.title || '', j && j.author_name || ''); }).catch(function () { clearTimeout(tm); done('', ''); });
+  }
   function create() {
     var inp = $('vd-url'), go = $('vd-go'), url = (inp.value || '').trim();
     if (!url) { setBar(null, 'Dán link YouTube vào ô trên nhé.', 'err'); return; }
     go.disabled = true; setBar(15, 'Đang lấy phụ đề từ YouTube…');
     api('yt', { url: url }).then(function (j) {
-      if (!j.ok) { go.disabled = false; setBar(null, ERR[j.error] || ERR.fail, 'err'); return; }
+      if (!j.ok) { go.disabled = false; setBar(null, ERR[j.error] || ERR.fail, 'err'); if (/blocked|no_caption|caption_fail|net|fail/.test(j.error || 'fail')) { var d0 = $('vd-manual'); if (d0) d0.open = true; } return; }
       var d = j.data, old = S.videos.filter(function (v) { return v.id === d.id && !v.x; })[0];
       var v = old || { id: d.id, a: Date.now() };
       v.t = d.title; v.au = d.author; v.sc = d.secs; v.sp = d.simp ? 1 : 0; v.u = Date.now(); v.x = 0;
