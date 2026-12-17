@@ -164,7 +164,7 @@
   /* ---------- dịch nghĩa Việt theo lô ---------- */
   function translateAll(v) {
     if (translating) return; translating = true;
-    var todo = []; v.lines.forEach(function (l, i) { if (!l[3] || (v.sp && !l[4])) todo.push(i); });
+    var todo = []; v.lines.forEach(function (l, i) { if (!l[3] || !l[4]) todo.push(i); });   /* l[4]=1: đã chuẩn hoá sang phồn thể Đài Loan */
     var total = v.lines.length, batches = [];
     for (var i = 0; i < todo.length; i += BATCH) batches.push(todo.slice(i, i + BATCH));
     var failed = 0, errCode = '', bi = 0;
@@ -179,12 +179,12 @@
     function paint(i) {
       if (!lesson || lesson.id !== v.id) return;
       var el = root.querySelector('.vd-ln[data-i="' + i + '"]');
-      if (el) { var z = el.querySelector('.z'), vv = el.querySelector('.v'); if (v.sp && v.lines[i][4] && z) z.innerHTML = zhHtml(v.lines[i][2], cfg.py); if (vv) { vv.textContent = v.lines[i][3] || '…'; vv.classList.toggle('wait', !v.lines[i][3]); } }
+      if (el) { var z = el.querySelector('.z'), vv = el.querySelector('.v'); if (v.lines[i][4] && z) z.innerHTML = zhHtml(v.lines[i][2], cfg.py); if (vv) { vv.textContent = v.lines[i][3] || '…'; vv.classList.toggle('wait', !v.lines[i][3]); } }
       if (i === cur) showSub(i);
     }
     function run(idxs, attempt) {
       var payload = idxs.map(function (i) { return v.lines[i][2]; });
-      return api('vtrans', { lines: payload, trad: !!v.sp }).then(function (j) {
+      return api('vtrans', { lines: payload, trad: true }).then(function (j) {
         if (!j.ok) { errCode = j.error || 'fail'; failed++; return; }
         var items = j.data.items || [];
         if (items.length !== idxs.length && attempt < 1 && idxs.length > 1) {      /* lệch số dòng: chia đôi thử lại */
@@ -193,8 +193,10 @@
         }
         idxs.forEach(function (li, k) {
           var it = items[k]; if (!it || !it.v) return;
+          var o = v.lines[li][2];
           v.lines[li][3] = it.v;
-          if (v.sp && it.z) { v.lines[li][2] = it.z; v.lines[li][4] = 1; }
+          if (it.z && it.z.length >= o.length * 0.5 && it.z.length <= o.length * 1.6) v.lines[li][2] = it.z;   /* chỉ nhận bản phồn thể nếu độ dài hợp lý */
+          v.lines[li][4] = 1;
           paint(li);
         });
         v.u = Date.now(); saveSoon();

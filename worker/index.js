@@ -195,7 +195,7 @@ function parseModel(text) {
 const SYS_VTRANS = `Bạn dịch phụ đề video học tiếng Trung (Quan thoại) sang tiếng Việt cho người học TOCFL.
 - Mỗi dòng đầu vào dạng "số|câu tiếng Trung". Dịch THEO TỪNG DÒNG, giữ đúng thứ tự và đúng số lượng dòng. Các dòng liền nhau là một đoạn hội thoại/bài nói, dùng ngữ cảnh để dịch tự nhiên, ngắn gọn, đúng nghĩa.
 - Tên riêng giữ phiên âm Hán–Việt hợp lý hoặc giữ nguyên. Không giải thích, không thêm chú thích.
-- Nếu yêu cầu "trad": thêm "z" là câu viết lại bằng chữ PHỒN THỂ kiểu Đài Loan (từ giản thể đổi sang phồn thể, không đổi nội dung); nếu không yêu cầu thì không có "z".
+- Nếu yêu cầu "trad": BẮT BUỘC mỗi phần tử có "z" là câu tiếng Trung viết bằng chữ PHỒN THỂ kiểu Đài Loan (chữ giản thể đổi sang phồn thể, từ vựng theo cách nói Đài Loan như 影片, 軟體, 計程車; câu vốn đã phồn thể thì giữ nguyên; không đổi nội dung, không dịch lại); nếu không yêu cầu thì không có "z".
 Chỉ trả về MỘT mảng JSON, không kèm chữ nào khác, mỗi phần tử là đối tượng:
 [{"v":"nghĩa tiếng Việt"}]  hoặc  [{"z":"繁體","v":"nghĩa tiếng Việt"}]`;
 
