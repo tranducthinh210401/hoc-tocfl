@@ -190,6 +190,149 @@ function parseModel(text) {
   return JSON.parse(m[0]);
 }
 
+
+/* ============ Học qua video: lấy phụ đề YouTube + dịch Việt theo lô ============ */
+const SYS_VTRANS = `Bạn dịch phụ đề video học tiếng Trung (Quan thoại) sang tiếng Việt cho người học TOCFL.
+- Mỗi dòng đầu vào dạng "số|câu tiếng Trung". Dịch THEO TỪNG DÒNG, giữ đúng thứ tự và đúng số lượng dòng. Các dòng liền nhau là một đoạn hội thoại/bài nói, dùng ngữ cảnh để dịch tự nhiên, ngắn gọn, đúng nghĩa.
+- Tên riêng giữ phiên âm Hán–Việt hợp lý hoặc giữ nguyên. Không giải thích, không thêm chú thích.
+- Nếu yêu cầu "trad": thêm "z" là câu viết lại bằng chữ PHỒN THỂ kiểu Đài Loan (từ giản thể đổi sang phồn thể, không đổi nội dung); nếu không yêu cầu thì không có "z".
+Chỉ trả về MỘT mảng JSON, không kèm chữ nào khác, mỗi phần tử là đối tượng:
+[{"v":"nghĩa tiếng Việt"}]  hoặc  [{"z":"繁體","v":"nghĩa tiếng Việt"}]`;
+
+function ytId(s) {
+  s = String(s || "").trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/);
+  return m ? m[1] : "";
+}
+const YT_CLIENTS = [
+  { name: "ANDROID", ver: "20.10.38", ua: "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip", extra: { androidSdkVersion: 34, osName: "Android", osVersion: "14" }, num: "3" },
+  { name: "IOS", ver: "20.10.4", ua: "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)", extra: { deviceMake: "Apple", deviceModel: "iPhone16,2", osName: "iPhone", osVersion: "18.3.2.22D82" }, num: "5" },
+  { name: "TVHTML5_SIMPLY_EMBEDDED_PLAYER", ver: "2.0", ua: "Mozilla/5.0 (PlayStation; PlayStation 4/12.00) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.4 Safari/605.1.15", extra: {}, num: "85", embed: true },
+];
+async function ytPlayer(id, c) {
+  const body = { videoId: id, contentCheckOk: true, racyCheckOk: true, context: { client: { clientName: c.name, clientVersion: c.ver, hl: "zh-TW", gl: "TW", ...c.extra } } };
+  if (c.embed) body.context.thirdParty = { embedUrl: "https://www.youtube.com/watch?v=" + id };
+  const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": c.ua, "X-YouTube-Client-Name": c.num, "X-YouTube-Client-Version": c.ver, "Accept-Language": "zh-TW,zh;q=0.9" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error("player " + r.status);
+  return r.json();
+}
+function pickTrack(tracks) {
+  const code = t => String(t.languageCode || "").toLowerCase();
+  const isZh = t => /^zh/.test(code(t));
+  const hant = t => /hant|tw|hk|mo/.test(code(t));
+  const manual = t => t.kind !== "asr";
+  const rank = t => (isZh(t) ? 0 : 100) + (manual(t) ? 0 : 20) + (hant(t) ? 0 : /hans|cn|sg/.test(code(t)) ? 2 : 1);
+  const zh = tracks.filter(isZh).sort((a, b) => rank(a) - rank(b));
+  if (zh.length) return { track: zh[0], tlang: "" };
+  const tr = tracks.find(t => t.isTranslatable) || tracks[0];
+  return tr ? { track: tr, tlang: "zh-Hant" } : null;
+}
+function parseJson3(j) {
+  const out = [];
+  for (const ev of (j && j.events) || []) {
+    if (!ev.segs) continue;
+    const t = ev.segs.map(x => x.utf8 || "").join("").replace(/\s*\n\s*/g, " ").replace(/\[[^\]]*\]|♪|（[^）]*）(?=$)/g, "").trim();
+    if (!t) continue;
+    const s = (ev.tStartMs || 0) / 1000, e = s + (ev.dDurationMs || 2000) / 1000;
+    out.push({ s, e, t });
+  }
+  return out;
+}
+/* ghép các mảnh phụ đề ngắn/không có dấu câu thành câu hoàn chỉnh */
+function mergeCues(cues) {
+  const END = /[。！？!?….]["”」』）)]?$/, out = [];
+  let cur = null;
+  for (const c of cues) {
+    if (cur && (cur.t === c.t || (cur.t.endsWith(c.t) && c.s - cur.s < 4))) { cur.e = Math.max(cur.e, c.e); continue; }
+    if (cur && !END.test(cur.t) && cur.t.length < 22 && c.s - cur.e < 1.0) {
+      cur.t += (/[A-Za-z0-9]$/.test(cur.t) && /^[A-Za-z0-9]/.test(c.t) ? " " : "") + c.t; cur.e = c.e; continue;
+    }
+    cur = { s: c.s, e: c.e, t: c.t }; out.push(cur);
+  }
+  for (let i = 0; i < out.length; i++) { const nx = out[i + 1]; if (nx && out[i].e > nx.s) out[i].e = nx.s; if (out[i].e - out[i].s < 0.8) out[i].e = out[i].s + 0.8; }
+  return out;
+}
+async function bump(env, req, pre, cap, inc) {
+  if (!env.LIMITS) return { over: false, n: 0 };
+  const ip = req.headers.get("CF-Connecting-IP") || "x";
+  const key = pre + ":" + new Date().toISOString().slice(0, 10) + ":" + ip;
+  const n = parseInt((await env.LIMITS.get(key)) || "0", 10);
+  if (n >= cap) return { over: true, n };
+  if (inc) await env.LIMITS.put(key, String(n + 1), { expirationTtl: 172800 });
+  return { over: false, n: n + (inc ? 1 : 0) };
+}
+async function handleYt(env, req, body, h) {
+  const id = ytId(body.url || body.id);
+  if (!id) return json({ ok: false, error: "bad_url" }, 400, h);
+  const cap = parseInt(env.VIDEO_DAILY || "5", 10);
+  const lim = await bump(env, req, "y", cap, false);
+  if (lim.over) return json({ ok: false, error: "limit", left: 0, cap }, 429, h);
+  let pj = null, tracks = [], lastErr = "";
+  for (const c of YT_CLIENTS) {
+    try {
+      pj = await ytPlayer(id, c);
+      const ps = pj && pj.playabilityStatus && pj.playabilityStatus.status;
+      tracks = (pj && pj.captions && pj.captions.playerCaptionsTracklistRenderer && pj.captions.playerCaptionsTracklistRenderer.captionTracks) || [];
+      if (tracks.length) break;
+      lastErr = ps === "ERROR" ? "unavailable" : ps === "LOGIN_REQUIRED" ? "blocked" : "no_caption";
+    } catch (e) { lastErr = "blocked"; }
+  }
+  const vd = (pj && pj.videoDetails) || {};
+  if (!tracks.length) return json({ ok: false, error: lastErr || "no_caption" }, lastErr === "unavailable" ? 404 : 422, h);
+  const secs = parseInt(vd.lengthSeconds || "0", 10);
+  const maxMin = parseInt(env.VIDEO_MAX_MIN || "20", 10);
+  if (secs > maxMin * 60) return json({ ok: false, error: "too_long", max: maxMin }, 422, h);
+  const pick = pickTrack(tracks);
+  let url = pick.track.baseUrl.replace(/&fmt=[^&]*/, "") + "&fmt=json3" + (pick.tlang ? "&tlang=" + pick.tlang : "");
+  let cues = [];
+  try {
+    const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "zh-TW,zh;q=0.9" } });
+    cues = parseJson3(await r.json());
+  } catch (e) { return json({ ok: false, error: "caption_fail" }, 502, h); }
+  const lines = mergeCues(cues).slice(0, 500);
+  if (!lines.length) return json({ ok: false, error: "no_caption" }, 422, h);
+  const code = String(pick.track.languageCode || "").toLowerCase();
+  const simp = pick.tlang ? false : (/hans|cn|sg/.test(code) || code === "zh");
+  await bump(env, req, "y", cap, true);
+  return json({ ok: true, task: "yt", data: {
+    id, title: String(vd.title || "").slice(0, 160), author: String(vd.author || "").slice(0, 80), secs,
+    lang: pick.track.languageCode, asr: pick.track.kind === "asr", auto: !!pick.tlang, simp,
+    left: Math.max(0, cap - (lim.n + 1)), cap,
+    lines: lines.map(l => [Math.round(l.s * 10) / 10, Math.round(l.e * 10) / 10, l.t]),
+  } }, 200, h);
+}
+async function handleVtrans(env, req, body, h) {
+  const arr = (Array.isArray(body.lines) ? body.lines : []).slice(0, 40).map(x => String(x || "").slice(0, 200));
+  if (!arr.length) return json({ ok: false, error: "empty" }, 400, h);
+  const lim = await bump(env, req, "v", parseInt(env.VTRANS_DAILY || "90", 10), true);
+  if (lim.over) return json({ ok: false, error: "limit" }, 429, h);
+  const trad = body.trad === true;
+  const user = "<input>\n" + arr.map((t, i) => (i + 1) + "|" + t).join("\n") + "\n</input>" + (trad ? "\n(yêu cầu: trad)" : "");
+  const models = (env.MODELS || "@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/qwen/qwen3-30b-a3b-fp8").split(",").map(x => x.trim()).filter(Boolean);
+  try {
+    let r = null, lastErr = null;
+    for (const model of models) {
+      try { r = await env.AI.run(model, { messages: [{ role: "system", content: SYS_VTRANS + "\n/no_think" }, { role: "user", content: user }], max_tokens: Math.min(3800, 160 + arr.length * (trad ? 110 : 70)), temperature: 0.2 }); break; }
+      catch (e) { lastErr = e; if (/allocation|quota|neurons|4006/i.test(String((e && e.message) || e))) throw e; }
+    }
+    if (r === null) throw lastErr || new Error("no model");
+    let text = typeof r === "string" ? r : (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content))) || "";
+    text = String(text).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+    const m = text.match(/\[[\s\S]*\]/);
+    if (!m) return json({ ok: false, error: "empty_reply" }, 502, h);
+    const list = JSON.parse(m[0]);
+    return json({ ok: true, task: "vtrans", data: { items: list.map(x => ({ v: String((x && x.v) || ""), z: x && x.z ? String(x.z) : "" })) } }, 200, h);
+  } catch (e) {
+    if (/allocation|quota|neurons|limit|4006|rate/i.test(String((e && e.message) || e))) return json({ ok: false, error: "limit" }, 429, h);
+    return json({ ok: false, error: "fail" }, 502, h);
+  }
+}
+
 export default {
   async fetch(req, env) {
     const { ok, h } = cors(env, req);
@@ -200,6 +343,8 @@ export default {
 
     let body;
     try { body = await req.json(); } catch { return json({ ok: false, error: "bad_json" }, 400, h); }
+    if (body.task === "yt") return handleYt(env, req, body, h);
+    if (body.task === "vtrans") return handleVtrans(env, req, body, h);
     const task = body.task === "grammar" ? "grammar" : body.task === "chat" ? "chat" : "translate";
     let q = String(body.q || "").trim().slice(0, 400);
     const ctx = String(body.context || "").trim().slice(0, 2500);
