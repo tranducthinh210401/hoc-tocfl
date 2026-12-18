@@ -72,7 +72,7 @@
   function wordsOf(zh) {
     var T = window.HZ_TOOLS, out = [];
     if (!T) return [{ t: zh, han: false }];
-    try { T.segmentHan(zh).forEach(function (g) { out.push(g.han ? { t: g.t, han: true, py: cleanPy(T.wordPy(g.t)), pos: posOf(g.t) } : { t: g.t, han: false }); }); } catch (e) { return [{ t: zh, han: false }]; }
+    try { T.segmentHan(zh).forEach(function (g) { out.push(g.han ? { t: g.t, han: true, py: safePy(g.t, T.wordPy(g.t)), pos: posOf(g.t) } : { t: g.t, han: false }); }); } catch (e) { return [{ t: zh, han: false }]; }
     /* gộp các ký tự không biết liên tiếp thành từng chữ riêng (đã đúng) */
     return out;
   }
@@ -89,6 +89,21 @@
     return c ? ' style="--pc:' + c.hex + ';--pcl:' + c.dark + ';--pcd:' + c.light + '"' : '';
   }
   function posShort(label) { return String(label || '').split(',')[0].trim(); }
+  /* chỉ nhận pinyin thật (chữ cái có dấu thanh); bản ghi ngữ pháp như "那 + Số lượng + N" thì bỏ và tự đọc từng chữ */
+  function pyValid(s) {
+    if (!s || !/^[\p{L}'’\-\s·]+$/u.test(s) || /[\u3400-\u9fff]/.test(s) || /[ơưđƠƯĐ]/.test(s)) return false;
+    if (/[\u031b\u0323\u0309\u0303]/.test(s.normalize('NFD'))) return false;      /* dấu tiếng Việt: không phải pinyin */
+    return !/(^|\s)[A-Z](\s|$)/.test(s);
+  }
+  function safePy(w, raw) {
+    var segs = String(raw || '').replace(/\([^)]*\)/g, '').split(/[\/,;]/);
+    for (var i = 0; i < segs.length; i++) { var p = segs[i].replace(/\s+/g, ' ').trim(); if (pyValid(p)) return p; }
+    var T = window.HZ_TOOLS, f = (T && T.pinyinOf) || window.pinyinOf, r = '';
+    try { r = f ? f(w) : ''; } catch (e) {}
+    segs = String(r || '').replace(/\([^)]*\)/g, '').split(/[\/,;]/);
+    for (i = 0; i < segs.length; i++) { p = segs[i].replace(/\s+/g, ' ').trim(); if (pyValid(p)) return p; }
+    return '';
+  }
   function cleanPy(p) { return String(p || '').replace(/\([^)]*\)/g, '').replace(/\s*[\/,;].*$/, '').replace(/\s+/g, ' ').trim(); }
   function zhHtml(zh, withPy) {
     var col = cfg.col, k = (withPy ? 'p' : 'n') + (col ? 'c' : 'm') + zh; if (htmlCache[k]) return htmlCache[k];
@@ -256,7 +271,7 @@
       if (prev && !END.test(prev.t) && prev.t.length < 22 && c.s - prev.e < 1.0) { prev.t += c.t; prev.e = c.e; return; }
       prev = { s: c.s, e: c.e, t: c.t }; out.push(prev);
     });
-    return out.slice(0, 500).map(function (c) { return [Math.round(c.s * 10) / 10, Math.round(c.e * 10) / 10, c.t, '']; });
+    return out.slice(0, 1500).map(function (c) { return [Math.round(c.s * 10) / 10, Math.round(c.e * 10) / 10, c.t, '']; });
   }
   function idOf(u) { u = String(u || '').trim(); if (/^[\w-]{11}$/.test(u)) return u; var m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/); return m ? m[1] : ''; }
   function addVideo(id, title, author, lines) {

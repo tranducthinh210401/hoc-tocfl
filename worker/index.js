@@ -245,18 +245,31 @@ function parseJson3(j) {
   return out;
 }
 /* ghép các mảnh phụ đề ngắn/không có dấu câu thành câu hoàn chỉnh */
+/* Giữ đúng từng dòng phụ đề như trên video (nói gì hiện chữ đó, đúng lúc đó). Chỉ bỏ dòng lặp của phụ đề tự động (chữ cũ + chữ mới),
+   và cắt dòng quá dài theo dấu câu, chia thời gian theo số chữ, để chữ chạy kịp với lời nói. */
 function mergeCues(cues) {
-  const END = /[。！？!?….]["”」』）)]?$/, out = [];
+  const out = [];
   let cur = null;
   for (const c of cues) {
-    if (cur && (cur.t === c.t || (cur.t.endsWith(c.t) && c.s - cur.s < 4))) { cur.e = Math.max(cur.e, c.e); continue; }
-    if (cur && !END.test(cur.t) && cur.t.length < 22 && c.s - cur.e < 1.0) {
-      cur.t += (/[A-Za-z0-9]$/.test(cur.t) && /^[A-Za-z0-9]/.test(c.t) ? " " : "") + c.t; cur.e = c.e; continue;
+    if (cur && (cur.t === c.t || (cur.t.endsWith(c.t) && c.s - cur.s < 4) || (c.t.startsWith(cur.t) && c.s - cur.s < 4 && c.s < cur.e + 0.3))) {
+      if (c.t.length > cur.t.length) cur.t = c.t;
+      cur.e = Math.max(cur.e, c.e); continue;
     }
     cur = { s: c.s, e: c.e, t: c.t }; out.push(cur);
   }
   for (let i = 0; i < out.length; i++) { const nx = out[i + 1]; if (nx && out[i].e > nx.s) out[i].e = nx.s; if (out[i].e - out[i].s < 0.8) out[i].e = out[i].s + 0.8; }
-  return out;
+  const res = [];
+  for (const c of out) {
+    if (c.t.length <= 26) { res.push(c); continue; }
+    const parts = c.t.match(/[^，。！？；、,.!?;…]+[，。！？；、,.!?;…]*/g) || [c.t], groups = [];
+    let g = "";
+    for (const p of parts) { if (g && (g + p).length > 20) { groups.push(g); g = ""; } g += p; }
+    if (g) groups.push(g);
+    const tot = groups.reduce((n, x) => n + x.length, 0) || 1, span = c.e - c.s;
+    let t0 = c.s;
+    for (const x of groups) { const d = span * x.length / tot; res.push({ s: t0, e: t0 + d, t: x }); t0 += d; }
+  }
+  return res;
 }
 async function bump(env, req, pre, cap, inc) {
   if (!env.LIMITS) return { over: false, n: 0 };
@@ -299,7 +312,7 @@ async function handleYt(env, req, body, h) {
   const id = ytId(body.url || body.id);
   if (!id) return json({ ok: false, error: "bad_url" }, 400, h);
   let cache = null, ck = null;
-  try { cache = caches.default; ck = new Request("https://yt-cache.tilo.invalid/v2/" + id); } catch (e) { cache = null; }
+  try { cache = caches.default; ck = new Request("https://yt-cache.tilo.invalid/v3/" + id); } catch (e) { cache = null; }
   if (cache) { try { const hit = await cache.match(ck); if (hit) return json(await hit.json(), 200, h); } catch (e) {} }
   const res = await handleYtFetch(env, req, body, h, id);
   if (cache && res.status === 200) { try { await cache.put(ck, new Response(await res.clone().text(), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=2592000" } })); } catch (e) {} }
@@ -315,7 +328,7 @@ async function handleYtFetch(env, req, body, h, id) {
     const sd = await supadataCues(env, id);
     diag = sd.cues ? "ok" : "sd_" + sd.err;
     if (sd.cues) {
-      const lines = mergeCues(sd.cues).slice(0, 500);
+      const lines = mergeCues(sd.cues).slice(0, 1500);
       const secs = lines.length ? Math.ceil(lines[lines.length - 1].e) : 0;
       const maxMin = parseInt(env.VIDEO_MAX_MIN || "20", 10);
       if (secs > maxMin * 60) return json({ ok: false, error: "too_long", max: maxMin }, 422, h);
@@ -351,7 +364,7 @@ async function handleYtFetch(env, req, body, h, id) {
     const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "zh-TW,zh;q=0.9" } });
     cues = parseJson3(await r.json());
   } catch (e) { return json({ ok: false, error: "caption_fail" }, 502, h); }
-  const lines = mergeCues(cues).slice(0, 500);
+  const lines = mergeCues(cues).slice(0, 1500);
   if (!lines.length) return json({ ok: false, error: "no_caption" }, 422, h);
   const code = String(pick.track.languageCode || "").toLowerCase();
   const simp = pick.tlang ? false : (/hans|cn|sg/.test(code) || code === "zh");
