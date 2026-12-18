@@ -33,6 +33,7 @@
     limit: 'Hôm nay bạn đã dùng hết lượt tạo video. Mai quay lại nhé.',
     quota: 'Lượt lấy phụ đề tự động của hệ thống đã hết (dịch vụ lấy phụ đề hết hạn mức). Bạn nhắn Admin để nạp thêm lượt, trong lúc chờ vẫn dán phụ đề thủ công ở khung bên dưới được.',
     unavailable: 'Video này không còn hoặc bị riêng tư.',
+    key: 'Khóa Supadata trên máy chủ bị từ chối (sai hoặc hết hạn). Admin kiểm tra lại SUPADATA_KEY trong Cloudflare. Trong lúc chờ, bạn dán phụ đề thủ công ở khung bên dưới nhé.',
     blocked: 'YouTube đang chặn máy chủ của web khi lấy phụ đề tự động. Bạn dán phụ đề thủ công ở khung bên dưới nhé (30 giây là xong).',
     caption_fail: 'Lấy phụ đề tự động thất bại. Bạn dán phụ đề thủ công ở khung bên dưới nhé.',
     net: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
@@ -272,7 +273,7 @@
     if (!url) { setBar(null, 'Dán link YouTube vào ô trên nhé.', 'err'); return; }
     go.disabled = true; setBar(15, 'Đang lấy phụ đề từ YouTube…');
     api('yt', { url: url }).then(function (j) {
-      if (!j.ok) { go.disabled = false; setBar(null, ERR[j.error] || ERR.fail, 'err'); if (/blocked|quota|no_caption|caption_fail|net|fail/.test(j.error || 'fail')) { var d0 = $('vd-manual'); if (d0) d0.open = true; } return; }
+      if (!j.ok) { go.disabled = false; setBar(null, (ERR[j.error] || ERR.fail) + (j.error === 'blocked' && j.diag === 'nokey' ? ' [Máy chủ chưa có khóa SUPADATA_KEY]' : j.error === 'blocked' && /^sd_/.test(j.diag || '') ? ' [Supadata: ' + j.diag.slice(3) + ']' : ''), 'err'); if (/blocked|key|quota|no_caption|caption_fail|net|fail/.test(j.error || 'fail')) { var d0 = $('vd-manual'); if (d0) d0.open = true; } return; }
       var d = j.data, old = S.videos.filter(function (v) { return v.id === d.id && !v.x; })[0];
       var v = old || { id: d.id, a: Date.now() };
       v.t = d.title; v.au = d.author; v.sc = d.secs; v.sp = d.simp ? 1 : 0; v.u = Date.now(); v.x = 0;

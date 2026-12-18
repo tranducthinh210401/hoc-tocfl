@@ -300,9 +300,10 @@ async function handleYt(env, req, body, h) {
   const cap = parseInt(env.VIDEO_DAILY || "0", 10) || 0;
   const lim = cap ? await bump(env, req, "y", cap, false) : { over: false, n: 0 };
   if (lim.over) return json({ ok: false, error: "limit", left: 0, cap }, 429, h);
-  let quotaHit = false;
+  let quotaHit = false, diag = "nokey";   /* diag: cho web biết vì sao không lấy được (chưa có khóa / khóa sai / dịch vụ lỗi) */
   if (env.SUPADATA_KEY) {
     const sd = await supadataCues(env, id);
+    diag = sd.cues ? "ok" : "sd_" + sd.err;
     if (sd.cues) {
       const lines = mergeCues(sd.cues).slice(0, 500);
       const secs = lines.length ? Math.ceil(lines[lines.length - 1].e) : 0;
@@ -329,7 +330,7 @@ async function handleYt(env, req, body, h) {
     } catch (e) { lastErr = "blocked"; }
   }
   const vd = (pj && pj.videoDetails) || {};
-  if (!tracks.length) return json({ ok: false, error: quotaHit ? "quota" : (lastErr || "no_caption") }, lastErr === "unavailable" ? 404 : (quotaHit ? 503 : 422), h);
+  if (!tracks.length) return json({ ok: false, error: quotaHit ? "quota" : (diag === "sd_key" && lastErr !== "unavailable" ? "key" : (lastErr || "no_caption")), diag }, lastErr === "unavailable" ? 404 : (quotaHit ? 503 : 422), h);
   const secs = parseInt(vd.lengthSeconds || "0", 10);
   const maxMin = parseInt(env.VIDEO_MAX_MIN || "20", 10);
   if (secs > maxMin * 60) return json({ ok: false, error: "too_long", max: maxMin }, 422, h);
