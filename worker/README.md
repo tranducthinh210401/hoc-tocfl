@@ -13,3 +13,11 @@ Không cần khóa AI. Dùng hạn mức miễn phí mỗi ngày của tài kho�
 - Mô hình đổi trong `wrangler.toml` (biến `MODEL`).
 - Nếu địa chỉ web của bạn khác `https://tranducthinh210401.github.io`, sửa `ALLOWED_ORIGINS`.
 - Có thể bật giới hạn theo IP (xem `wrangler.toml`).
+
+## Học qua video: lấy phụ đề YouTube tự động (tuỳ chọn, miễn phí)
+YouTube thường chặn địa chỉ IP của Cloudflare, nên dán link mà không lấy được phụ đề. Cách chạy ổn định là dùng dịch vụ lấy phụ đề **Supadata** (gói miễn phí 100 lượt/tháng, không cần thẻ):
+1. Đăng ký tại https://supadata.ai → vào Dashboard → chép **API key**.
+2. Mở https://dash.cloudflare.com → *Workers & Pages* → chọn worker `tro-ly-tocfl` → *Settings → Variables and Secrets → Add*.
+3. Loại **Secret**, tên `SUPADATA_KEY`, dán key → *Deploy*.
+Không cần sửa mã. Mỗi video lấy phụ đề tốn 1 lượt; hết lượt hoặc khóa lỗi thì web tự thử cách trực tiếp, vẫn không được thì người học dán phụ đề thủ công.
+Tuỳ chọn: `VIDEO_DAILY` (số video/ngày/IP, mặc định 5, cần bật KV `LIMITS`), `VIDEO_MAX_MIN` (phút tối đa, mặc định 20).

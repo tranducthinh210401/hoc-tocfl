@@ -27,6 +27,7 @@
   }
   var ERR = {
     bad_url: 'Link chưa đúng. Hãy dán link YouTube dạng youtube.com/watch?v=… hoặc youtu.be/…',
+    not_zh: 'Video này không có phụ đề tiếng Trung. Hãy chọn video có phụ đề tiếng Trung (CC).',
     no_caption: 'Web không lấy được phụ đề của video này. Nếu video có phụ đề tiếng Trung thì bạn dán thủ công ở khung bên dưới.',
     too_long: 'Video dài hơn giới hạn (tối đa 20 phút/video). Hãy chọn video ngắn hơn.',
     limit: 'Hôm nay bạn đã dùng hết lượt tạo video. Mai quay lại nhé.',

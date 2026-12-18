@@ -266,12 +266,55 @@ async function bump(env, req, pre, cap, inc) {
   if (inc) await env.LIMITS.put(key, String(n + 1), { expirationTtl: 172800 });
   return { over: false, n: n + (inc ? 1 : 0) };
 }
+
+/* Nguồn phụ đề chính (nếu có khóa SUPADATA_KEY): YouTube hay chặn IP của Cloudflare nên dùng dịch vụ lấy phụ đề bên thứ ba. */
+async function supadataCues(env, id) {
+  const base = "https://api.supadata.ai/v1/transcript?mode=native&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id);
+  let sawOther = false;
+  for (const lang of ["zh-TW", "zh", "zh-CN"]) {
+    let r;
+    try { r = await fetch(base + "&lang=" + lang, { headers: { "x-api-key": env.SUPADATA_KEY } }); } catch (e) { return { err: "blocked" }; }
+    if (r.status === 401 || r.status === 403) return { err: "key" };
+    if (r.status === 402 || r.status === 429) return { err: "quota" };
+    if (!r.ok) { if (r.status === 404 || r.status === 206 || r.status === 400) { sawOther = true; continue; } return { err: "blocked" }; }
+    let j; try { j = await r.json(); } catch (e) { continue; }
+    const arr = Array.isArray(j && j.content) ? j.content : [];
+    const got = String((j && j.lang) || lang).toLowerCase();
+    if (!arr.length) { sawOther = true; continue; }
+    if (!/^zh/.test(got)) { sawOther = true; continue; }
+    return { cues: arr.map(x => ({ s: (x.offset || 0) / 1000, e: ((x.offset || 0) + (x.duration || 2000)) / 1000, t: String(x.text || "").replace(/\s*\n\s*/g, " ").replace(/\[[^\]]*\]|♪/g, "").trim() })).filter(c => c.t), lang: got };
+  }
+  return { err: sawOther ? "not_zh" : "no_caption" };
+}
+async function ytMeta(id) {
+  const u = "https://www.youtube.com/watch?v=" + id;
+  for (const url of ["https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(u), "https://noembed.com/embed?url=" + encodeURIComponent(u)]) {
+    try { const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } }); if (r.ok) { const j = await r.json(); if (j && j.title) return { title: String(j.title).slice(0, 160), author: String(j.author_name || "").slice(0, 80) }; } } catch (e) {}
+  }
+  return { title: "", author: "" };
+}
 async function handleYt(env, req, body, h) {
   const id = ytId(body.url || body.id);
   if (!id) return json({ ok: false, error: "bad_url" }, 400, h);
   const cap = parseInt(env.VIDEO_DAILY || "5", 10);
   const lim = await bump(env, req, "y", cap, false);
   if (lim.over) return json({ ok: false, error: "limit", left: 0, cap }, 429, h);
+  if (env.SUPADATA_KEY) {
+    const sd = await supadataCues(env, id);
+    if (sd.cues) {
+      const lines = mergeCues(sd.cues).slice(0, 500);
+      const secs = lines.length ? Math.ceil(lines[lines.length - 1].e) : 0;
+      const maxMin = parseInt(env.VIDEO_MAX_MIN || "20", 10);
+      if (secs > maxMin * 60) return json({ ok: false, error: "too_long", max: maxMin }, 422, h);
+      if (!lines.length) return json({ ok: false, error: "no_caption" }, 422, h);
+      const meta = await ytMeta(id);
+      await bump(env, req, "y", cap, true);
+      return json({ ok: true, task: "yt", data: { id, title: meta.title, author: meta.author, secs, lang: sd.lang, asr: false, auto: false, simp: false, left: Math.max(0, cap - (lim.n + 1)), cap,
+        lines: lines.map(l => [Math.round(l.s * 10) / 10, Math.round(l.e * 10) / 10, l.t]) } }, 200, h);
+    }
+    if (sd.err === "not_zh") return json({ ok: false, error: "not_zh" }, 422, h);   /* video không có phụ đề tiếng Trung */
+    /* khóa lỗi / hết hạn mức / dịch vụ lỗi → thử cách trực tiếp bên dưới */
+  }
   let pj = null, tracks = [], lastErr = "";
   for (const c of YT_CLIENTS) {
     try {
