@@ -1360,7 +1360,7 @@
 .fr-lf{animation:frlf 14s linear infinite}@keyframes frlf{0%{transform:translate(0,-20px)}100%{transform:translate(-90px,340px)}}
 .fr-lr{transform-box:fill-box;transform-origin:center;animation:frlr 2.6s ease-in-out infinite alternate}@keyframes frlr{from{transform:rotate(-50deg)}to{transform:rotate(50deg)}}
 .fr-tw{animation:frtw 3s ease-in-out infinite}@keyframes frtw{0%,100%{opacity:.1}50%{opacity:.9}}
-@media(prefers-reduced-motion:reduce){.fr-scene *{animation:none!important}}
+
 .fr-bird{position:absolute;left:5%;bottom:42px;font-size:72px;line-height:1;z-index:2}
 .fr-bird svg{width:1.75em;height:auto;display:block;overflow:visible}
 .fr-bird.throw svg{animation:mkhop .38s ease-out}
@@ -1377,7 +1377,7 @@
 @keyframes mkheadm{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(3deg) translateY(-1px)}}
 @keyframes mkblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
 @keyframes mkwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
-@media(prefers-reduced-motion:reduce){.mk-all,.mk-tail,.mk-head,.mk-eyes,.mk-armw{animation:none}}
+
 @keyframes mkhop{30%{transform:translateY(-9px) rotate(-3deg)}65%{transform:translateY(-3px) rotate(3deg)}}
 @keyframes mkarm{0%{transform:rotate(0)}30%{transform:rotate(-40deg)}62%{transform:rotate(64deg)}100%{transform:rotate(0)}}
 @keyframes mkhb{0%,28%{opacity:1}30%,88%{opacity:0}100%{opacity:1}}
@@ -1973,7 +1973,7 @@ html.sb-collapsed .tab-btn.active{box-shadow:inset 3px 0 0 var(--u-jade);}
 .hm-name,.hm-go{color:var(--u-jade)!important;} .hm-sum{color:var(--text-secondary);}
 .hm-badge{background:var(--u-seal);}
 .hm-note{background:var(--blue-tint);border-color:transparent;}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+
 
 .theme-sw{margin:0;width:56px;height:28px;flex:none;}
 html.sb-collapsed .brand{padding:12px 0 10px;gap:8px;}
@@ -2512,7 +2512,7 @@ html.sb-collapsed .brand-logo{width:46px;height:46px;border-width:2px;border-rad
 html.pr-boot .sidebar,html.pr-boot .wrap,html.pr-boot .site-copyright,html.pr-boot #footerNote{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 @keyframes prBootIn{from{opacity:0}to{opacity:1}}
 html.pr-ready .sidebar,html.pr-ready .wrap{animation:prBootIn .28s ease backwards}
-@media (prefers-reduced-motion:reduce){html.pr-ready .sidebar,html.pr-ready .wrap{animation:none}}
+
 </style>
 <style id="mobile-portrait">
 /* =====================================================================
@@ -3510,9 +3510,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
   html body .toolbar .tb-brand b{font-size:16px!important}
   .hm-hero{padding:22px 20px;border-radius:22px}.hm-hero h2{font-size:22px;padding-right:34px}.hm-hero::before{font-size:32px;right:14px;top:8px}
 }
-@media (prefers-reduced-motion:reduce){
-  html body .sidebar .brand-logo,html body .sidebar .tab-btn.active,.hm-hero::before{animation:none!important}
-}
+
 </style>
 <style id="princess-hero-css">
 /* ===== Banner canvas "công chúa & lâu đài" cho từng chức năng ===== */
@@ -3565,7 +3563,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 canvas.pr-card-cv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;border-radius:inherit;}
 .pr-card input[type=text],.pr-card input[type=search],.pr-card textarea,.pr-card .ls-input,.pr-card .sp-ta{background-color:rgba(255,255,255,.9);border-color:rgba(236,95,159,.32);box-shadow:0 4px 12px -6px rgba(214,69,127,.35);}
 :root[data-theme="dark"] .pr-card input[type=text],:root[data-theme="dark"] .pr-card textarea{background-color:rgba(255,255,255,.07);}
-@media (prefers-reduced-motion:reduce){canvas.pr-card-cv{animation:none}}
+
 </style>
 <style id="princess-feedback-css">
 /* ===== Thông báo Đúng / Sai kiểu công chúa ===== */
@@ -3592,7 +3590,7 @@ canvas.pr-fb-cv{position:absolute;left:0;top:-64px;width:100%;height:calc(100% +
 :root[data-theme="dark"] .mt-info{color:#d9fff1;background:linear-gradient(135deg,rgba(26,70,64,.97),rgba(33,45,84,.97));border-color:rgba(190,255,230,.4);}
 :root[data-theme="dark"] .mt-info.bad{color:#ffe3ee;background:linear-gradient(135deg,rgba(94,32,66,.97),rgba(60,34,86,.97));border-color:rgba(255,190,220,.4);}
 @media (max-width:700px){.mt-info{padding:24px 18px 18px;border-radius:26px;}}
-@media (prefers-reduced-motion:reduce){.mt-info{animation:none}}
+
 
 /* đáp án đúng / sai */
 .mt-item.ok,.qz-opt.correct,.qg-opt.correct{background:linear-gradient(135deg,#e6fbf3,#d6f4ff)!important;border-color:#3fc79a!important;color:#1d5a49!important;box-shadow:0 0 0 3px rgba(63,199,154,.25),0 12px 22px -14px rgba(31,157,120,.7)!important;}
@@ -11842,7 +11840,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   var card=document.getElementById('fc-card'); if(!card) return;
   var faces=[card.querySelector('.fc-front'),card.querySelector('.fc-back')];
   if(!faces[0]||!faces[1]) return;
-  var reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+  var reduce=false; /* luôn chạy hoạt ảnh trang trí, kể cả khi thiết bị bật Giảm chuyển động */
   var TAU=6.2832, scenes=[];
   faces.forEach(function(f,i){
     var cv=document.createElement('canvas'); cv.className='fc-xmas'; cv.setAttribute('aria-hidden','true');
@@ -12194,7 +12192,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
 (function(){
   'use strict';
   var root=document.documentElement;
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false; /* luôn chạy hoạt ảnh trang trí, kể cả khi thiết bị bật Giảm chuyển động */
   var mqDark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   function isDark(){var t=root.getAttribute('data-theme');return t==='dark'||(t!=='light'&&mqDark&&mqDark.matches);}
   var LIGHT=['#ff8fc6','#ffb3d6','#c4a8ff','#9bd4ff','#ffd36e','#ffa8a0'];
@@ -12335,7 +12333,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
 (function(){
   'use strict';
   var root=document.documentElement,TAU=6.2832;
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false; /* luôn chạy hoạt ảnh trang trí, kể cả khi thiết bị bật Giảm chuyển động */
   var mqDark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   function isDark(){var t=root.getAttribute('data-theme');return t==='dark'||(t!=='light'&&mqDark&&mqDark.matches);}
   function rnd(a,b){return a+Math.random()*(b-a)}
@@ -12723,7 +12721,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
 (function(){
   'use strict';
   var root=document.documentElement,TAU=Math.PI*2;
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false; /* luôn chạy hoạt ảnh trang trí, kể cả khi thiết bị bật Giảm chuyển động */
   var mqDark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   function isDark(){var t=root.getAttribute('data-theme');return t==='dark'||(t!=='light'&&mqDark&&mqDark.matches);}
   var SEG=[
@@ -12853,7 +12851,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
 (function(){
   'use strict';
   var root=document.documentElement,TAU=Math.PI*2;
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false; /* luôn chạy hoạt ảnh trang trí, kể cả khi thiết bị bật Giảm chuyển động */
   var mqDark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   function isDark(){var t=root.getAttribute('data-theme');return t==='dark'||(t!=='light'&&mqDark&&mqDark.matches);}
   var FORCE='.sc-card,.dk-card,#tk-wrap,.mt-box,.sp-box,.mt-top,.mt-card,.fc-side,.vl-card';
@@ -13128,7 +13126,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
 (function(){
   'use strict';
   var TAU=Math.PI*2,TOP=64;
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false; /* luôn chạy hoạt ảnh trang trí, kể cả khi thiết bị bật Giảm chuyển động */
   var COL=['#ff9fcb','#c4a8ff','#9bd4ff','#ffd36e','#8fe8c8','#ffb3a0'];
   function heart(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.35);c.bezierCurveTo(x-s*.9,y-s*.35,x-s*.35,y-s*.95,x,y-s*.4);c.bezierCurveTo(x+s*.35,y-s*.95,x+s*.9,y-s*.35,x,y+s*.65);c.closePath();c.fill();}
   function spark(c,x,y,s){c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s,y);c.quadraticCurveTo(x,y,x,y+s);c.quadraticCurveTo(x,y,x-s,y);c.quadraticCurveTo(x,y,x,y-s);c.closePath();c.fill();}
