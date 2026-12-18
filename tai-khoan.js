@@ -9,7 +9,7 @@ var FB='https://www.gstatic.com/firebasejs/10.14.1/';
 var ZALO='0939509695';
 
 /* Các khóa localStorage được đồng bộ */
-function synced(k){return /^(tv_flashcard_v1|tv_talk_v1|tv_dict_v1|wrCfg|ta_chat|ta_hist|hg-hide3|hg-mus|acc_study|acc_state|acc_srs|acc_mywords|acc_videos|hoctocfl-theme|[a-z]{2}-best)$/.test(k)}
+function synced(k){return /^(tv_flashcard_v1|tv_talk_v1|tv_dict_v1|wrCfg|ta_chat|ta_hist|hg-hide3|hg-mus|acc_study|acc_state|acc_srs|acc_hoc|acc_mywords|acc_videos|hoctocfl-theme|[a-z]{2}-best)$/.test(k)}
 var BEST=/-best$/;
 var TKEY='tk_t';             /* mốc thời gian sửa cục bộ từng khóa */
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -53,6 +53,11 @@ function pick(k,l,r){      /* l = cục bộ {v,t}, r = từ xa {v,t}; trả v�
   if(k==='tv_flashcard_v1')return mergeFlash(l.v,r.v,l.t>=r.t);
   if(k==='acc_videos'){try{var A=JSON.parse(l.v),B=JSON.parse(r.v),m={};(A.videos||[]).concat(B.videos||[]).forEach(function(x){var y=m[x.id];if(!y||(x.u||x.a||0)>=(y.u||y.a||0))m[x.id]=x});var vs=Object.keys(m).map(function(i){return m[i]}).sort(function(a,b){return (b.u||b.a||0)-(a.u||a.a||0)});return JSON.stringify({videos:vs.slice(0,8),t:Math.max(A.t||0,B.t||0)})}catch(e){return l.t>r.t?l.v:r.v}}
   if(k==='acc_mywords'){try{var A=JSON.parse(l.v),B=JSON.parse(r.v);function um(a,b){var m={};(a||[]).concat(b||[]).forEach(function(x){var y=m[x.id];if(!y||(x.u||x.a||0)>=(y.u||y.a||0))m[x.id]=x});return Object.keys(m).map(function(i){return m[i]})}return JSON.stringify({lists:um(A.lists,B.lists),words:um(A.words,B.words),last:(A.t||0)>=(B.t||0)?A.last:B.last,t:Math.max(A.t||0,B.t||0)})}catch(e){return l.t>r.t?l.v:r.v}}
+  if(k==='acc_hoc'){try{var HA=JSON.parse(l.v),HB=JSON.parse(r.v),hrs={},hln={},hlg={};
+    [HA,HB].forEach(function(X){Object.keys(X.rs||{}).forEach(function(q){hrs[q]=Math.max(hrs[q]||0,X.rs[q])})});
+    [HA,HB].forEach(function(X){Object.keys(X.learned||{}).forEach(function(w){var ts=X.learned[w],L=w.split('|')[0],bk=(L.match(/^\[([^\]]+)\]/)||[])[1]||'';if(Math.max(hrs[L]||0,hrs['['+bk+']']||0)>=ts)return;hln[w]=Math.max(hln[w]||0,ts)})});
+    [HA,HB].forEach(function(X){Object.keys(X.log||{}).forEach(function(d){hlg[d]=Math.max(hlg[d]||0,X.log[d])})});
+    var HN=(HA.t||0)>=(HB.t||0)?HA:HB;return JSON.stringify({learned:hln,cfg:HN.cfg,sess:HN.sess||null,rs:hrs,log:hlg,t:Math.max(HA.t||0,HB.t||0)})}catch(e){return l.t>=r.t?l.v:r.v}}
   if(k==='acc_srs'){try{var A=JSON.parse(l.v),B=JSON.parse(r.v),c={},rs=Math.max(A.rs||0,B.rs||0);Object.keys(A.cards||{}).concat(Object.keys(B.cards||{})).forEach(function(w){var a=(A.cards||{})[w],b=(B.cards||{})[w];var z=!a?b:!b?a:((a.t||0)>=(b.t||0)?a:b);if(rs&&Math.max(z.t||0,z.a||0)<=rs)return;c[w]=z});var lg={};[A,B].forEach(function(X){if(rs&&(X.rs||0)<rs)return;Object.keys(X.log||{}).forEach(function(d){var x=lg[d]||{r:0,n:0},y=X.log[d];lg[d]={r:Math.max(x.r,y.r),n:Math.max(x.n,y.n)}})});return JSON.stringify({cards:c,log:lg,rs:rs,newPerDay:(A.t||0)>=(B.t||0)?A.newPerDay:B.newPerDay,t:Math.max(A.t||0,B.t||0)})}catch(e){return l.t>r.t?l.v:r.v}}
   return l.t>r.t?l.v:r.v;
 }
