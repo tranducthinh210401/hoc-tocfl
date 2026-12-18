@@ -39,6 +39,7 @@ var WHY={
   lesson:['Bài học này dành cho tài khoản Pro','Bạn đang dùng bản học thử: mỗi giáo trình Đương Đại mở 5 bài đầu. Nâng cấp Pro để mở toàn bộ bài học và các cấp độ Level 1–5.'],
   book:['Cấp độ này dành cho tài khoản Pro','Level 1–5 và TOCFL Band A đầy đủ chỉ mở cho tài khoản Pro. Novice 1, Novice 2 và Ngữ pháp bạn vẫn học miễn phí.'],
   reflex:['Luyện phản xạ dành cho Pro','Luyện phản xạ chỉ mở cho tài khoản Pro. Nâng cấp Pro để luyện dịch câu không giới hạn.'],
+  video:['Học qua video dành cho Pro','Học qua video (dán link YouTube thành bài luyện nghe có pinyin, nghĩa Việt, lặp câu) chỉ mở cho tài khoản Pro. Nâng cấp Pro để tạo video không giới hạn.'],
   lona:['Trò chuyện với Lona dành cho Pro','Lona là cô giáo AI trả lời từ vựng, ngữ pháp và sửa câu cho bạn. Nâng cấp tài khoản Pro để trò chuyện không giới hạn.']
 };
 var open=null;

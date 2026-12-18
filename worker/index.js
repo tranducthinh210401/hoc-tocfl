@@ -296,9 +296,11 @@ async function ytMeta(id) {
 async function handleYt(env, req, body, h) {
   const id = ytId(body.url || body.id);
   if (!id) return json({ ok: false, error: "bad_url" }, 400, h);
-  const cap = parseInt(env.VIDEO_DAILY || "5", 10);
-  const lim = await bump(env, req, "y", cap, false);
+  /* Chỉ tài khoản Pro dùng được (web kiểm tra). VIDEO_DAILY = 0 hoặc bỏ trống: không giới hạn số video; đặt số > 0 nếu muốn giới hạn theo IP mỗi ngày. */
+  const cap = parseInt(env.VIDEO_DAILY || "0", 10) || 0;
+  const lim = cap ? await bump(env, req, "y", cap, false) : { over: false, n: 0 };
   if (lim.over) return json({ ok: false, error: "limit", left: 0, cap }, 429, h);
+  let quotaHit = false;
   if (env.SUPADATA_KEY) {
     const sd = await supadataCues(env, id);
     if (sd.cues) {
@@ -308,11 +310,12 @@ async function handleYt(env, req, body, h) {
       if (secs > maxMin * 60) return json({ ok: false, error: "too_long", max: maxMin }, 422, h);
       if (!lines.length) return json({ ok: false, error: "no_caption" }, 422, h);
       const meta = await ytMeta(id);
-      await bump(env, req, "y", cap, true);
+      if (cap) await bump(env, req, "y", cap, true);
       return json({ ok: true, task: "yt", data: { id, title: meta.title, author: meta.author, secs, lang: sd.lang, asr: false, auto: false, simp: false, left: Math.max(0, cap - (lim.n + 1)), cap,
         lines: lines.map(l => [Math.round(l.s * 10) / 10, Math.round(l.e * 10) / 10, l.t]) } }, 200, h);
     }
     if (sd.err === "not_zh") return json({ ok: false, error: "not_zh" }, 422, h);   /* video không có phụ đề tiếng Trung */
+    quotaHit = sd.err === "quota";                                                  /* dịch vụ hết hạn mức → báo cho web biết */
     /* khóa lỗi / hết hạn mức / dịch vụ lỗi → thử cách trực tiếp bên dưới */
   }
   let pj = null, tracks = [], lastErr = "";
@@ -326,7 +329,7 @@ async function handleYt(env, req, body, h) {
     } catch (e) { lastErr = "blocked"; }
   }
   const vd = (pj && pj.videoDetails) || {};
-  if (!tracks.length) return json({ ok: false, error: lastErr || "no_caption" }, lastErr === "unavailable" ? 404 : 422, h);
+  if (!tracks.length) return json({ ok: false, error: quotaHit ? "quota" : (lastErr || "no_caption") }, lastErr === "unavailable" ? 404 : (quotaHit ? 503 : 422), h);
   const secs = parseInt(vd.lengthSeconds || "0", 10);
   const maxMin = parseInt(env.VIDEO_MAX_MIN || "20", 10);
   if (secs > maxMin * 60) return json({ ok: false, error: "too_long", max: maxMin }, 422, h);
@@ -341,7 +344,7 @@ async function handleYt(env, req, body, h) {
   if (!lines.length) return json({ ok: false, error: "no_caption" }, 422, h);
   const code = String(pick.track.languageCode || "").toLowerCase();
   const simp = pick.tlang ? false : (/hans|cn|sg/.test(code) || code === "zh");
-  await bump(env, req, "y", cap, true);
+  if (cap) await bump(env, req, "y", cap, true);
   return json({ ok: true, task: "yt", data: {
     id, title: String(vd.title || "").slice(0, 160), author: String(vd.author || "").slice(0, 80), secs,
     lang: pick.track.languageCode, asr: pick.track.kind === "asr", auto: !!pick.tlang, simp,

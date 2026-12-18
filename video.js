@@ -31,6 +31,7 @@
     no_caption: 'Web không lấy được phụ đề của video này. Nếu video có phụ đề tiếng Trung thì bạn dán thủ công ở khung bên dưới.',
     too_long: 'Video dài hơn giới hạn (tối đa 20 phút/video). Hãy chọn video ngắn hơn.',
     limit: 'Hôm nay bạn đã dùng hết lượt tạo video. Mai quay lại nhé.',
+    quota: 'Lượt lấy phụ đề tự động của hệ thống đã hết (dịch vụ lấy phụ đề hết hạn mức). Bạn nhắn Admin để nạp thêm lượt, trong lúc chờ vẫn dán phụ đề thủ công ở khung bên dưới được.',
     unavailable: 'Video này không còn hoặc bị riêng tư.',
     blocked: 'YouTube đang chặn máy chủ của web khi lấy phụ đề tự động. Bạn dán phụ đề thủ công ở khung bên dưới nhé (30 giây là xong).',
     caption_fail: 'Lấy phụ đề tự động thất bại. Bạn dán phụ đề thủ công ở khung bên dưới nhé.',
@@ -112,7 +113,18 @@
     document.head.appendChild(st);
   }
 
+  function isPro() { return !window.ACC_GATE || !!window.ACC_GATE.pro; }
+  function lockTab() { var t = document.querySelector('.tab-btn[data-tab="video"] .tt'); if (t) t.textContent = (isPro() ? '' : '🔒 ') + 'Học qua video'; }
+  function locked() {
+    stopPlayer(); lesson = null; cur = -1; lockTab();
+    root.innerHTML = '<div class="vd"><div class="vd-h"><h2>Học qua video</h2></div><div class="vd-card vd-create" style="text-align:center;padding:28px 18px"><div style="font-size:44px">🔒</div><b class="t">Học qua video dành cho tài khoản Pro</b>'
+      + '<p style="max-width:520px;margin:8px auto 16px">Dán link YouTube để có bài luyện nghe với phụ đề tiếng Trung phồn thể, pinyin từng từ, nghĩa Việt, lặp câu và tự dừng. Bản Pro tạo video không giới hạn.</p>'
+      + '<button class="vd-btn pri" id="vd-up">Nâng cấp Pro</button></div></div>';
+    $('vd-up').onclick = function () { if (window.ACC_GATE && ACC_GATE.upsell) ACC_GATE.upsell('video'); };
+  }
   function home() {
+    if (!isPro()) return locked();
+    lockTab();
     stopPlayer(); lesson = null; cur = -1;
     var list = vids();
     root.innerHTML = '<div class="vd">'
@@ -199,6 +211,7 @@
     save(); openLesson(v.id);
   }
   function createManual() {
+    if (!isPro()) return locked();
     var id = idOf($('vd-url').value), txt = $('vd-paste').value, mm = $('vd-mmsg');
     if (!id) { mm.className = 'vd-msg err'; mm.textContent = 'Dán link YouTube vào ô phía trên trước nhé.'; return; }
     var lines = parseTranscript(txt);
@@ -211,11 +224,12 @@
       .then(function (j) { clearTimeout(tm); done(j && j.title || '', j && j.author_name || ''); }).catch(function () { clearTimeout(tm); done('', ''); });
   }
   function create() {
+    if (!isPro()) return locked();
     var inp = $('vd-url'), go = $('vd-go'), url = (inp.value || '').trim();
     if (!url) { setBar(null, 'Dán link YouTube vào ô trên nhé.', 'err'); return; }
     go.disabled = true; setBar(15, 'Đang lấy phụ đề từ YouTube…');
     api('yt', { url: url }).then(function (j) {
-      if (!j.ok) { go.disabled = false; setBar(null, ERR[j.error] || ERR.fail, 'err'); if (/blocked|no_caption|caption_fail|net|fail/.test(j.error || 'fail')) { var d0 = $('vd-manual'); if (d0) d0.open = true; } return; }
+      if (!j.ok) { go.disabled = false; setBar(null, ERR[j.error] || ERR.fail, 'err'); if (/blocked|quota|no_caption|caption_fail|net|fail/.test(j.error || 'fail')) { var d0 = $('vd-manual'); if (d0) d0.open = true; } return; }
       var d = j.data, old = S.videos.filter(function (v) { return v.id === d.id && !v.x; })[0];
       var v = old || { id: d.id, a: Date.now() };
       v.t = d.title; v.au = d.author; v.sc = d.secs; v.sp = d.simp ? 1 : 0; v.u = Date.now(); v.x = 0;
@@ -290,6 +304,7 @@
 
   /* ---------- bài học ---------- */
   function openLesson(id) {
+    if (!isPro()) return locked();
     var v = S.videos.filter(function (x) { return x.id === id && !x.x; })[0]; if (!v) return home();
     lesson = v; cur = -1; lockIdx = -1; stopIdx = -1;
     root.innerHTML = '<div class="vd">'
