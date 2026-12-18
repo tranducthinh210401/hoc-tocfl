@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 var KEY='acc_srs',DAY=86400000,MIN=60000;
-var S={cards:{},newPerDay:10,log:{}};   /* log[yyyy-mm-dd]={r:số lượt ôn,n:từ mới} */
+var S={cards:{},newPerDay:10,log:{},rs:0};   /* log[yyyy-mm-dd]={r:số lượt ôn,n:từ mới} */
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.cards)S=Object.assign(S,j)}catch(e){}}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
@@ -122,11 +122,17 @@ function dash(){
   +'<div class="sr-card"><div class="sr-row" style="justify-content:space-between"><h3 style="margin:0">Bắt đầu ôn</h3><button class="sr-btn sr-big" id="sr-go"'+(dueN?'':' disabled')+'>'+(dueN?'Ôn '+dueN+' từ':'Chưa có từ đến hạn')+'</button></div>'
   +(dueN?'':'<p class="sr-sub" style="margin:10px 0 0">'+(all.length?'Bạn đã ôn xong hôm nay! Quay lại khi có từ đến hạn, hoặc thêm từ mới bên dưới.':'Hãy thêm từ vào lịch ôn bên dưới, hoặc học Flashcard — mỗi từ bạn chấm Quên/Thuộc sẽ tự vào lịch.')+'</p>')+'</div>'
   +'<div class="sr-card"><h3>Lịch ôn 7 ngày tới</h3><div class="sr-bars">'+bars.map(function(n,k){return '<div class="sr-bar"><u>'+n+'</u><i style="height:'+Math.max(3,Math.round(n/max*70))+'px"></i><em>'+lbl(k)+'</em></div>'}).join('')+'</div></div>'
-  +'<div class="sr-card"><h3>Thêm từ mới vào lịch ôn</h3><div class="sr-row"><select id="sr-book">'+bo+'</select><select id="sr-lesson"></select><input type="number" id="sr-num" min="1" max="100" value="'+S.newPerDay+'" title="Số từ thêm mỗi lần"><button class="sr-btn" id="sr-add">Thêm</button></div><p class="sr-sub" style="margin:10px 0 0" id="sr-addmsg"></p></div>';
+  +'<div class="sr-card"><h3>Thêm từ mới vào lịch ôn</h3><div class="sr-row"><select id="sr-book">'+bo+'</select><select id="sr-lesson"></select><input type="number" id="sr-num" min="1" max="100" value="'+S.newPerDay+'" title="Số từ thêm mỗi lần"><button class="sr-btn" id="sr-add">Thêm</button></div><p class="sr-sub" style="margin:10px 0 0" id="sr-addmsg"></p></div>'
+  +'<div class="sr-card"><h3>Đặt lại lịch ôn</h3><p class="sr-sub" style="margin:0 0 10px">Xóa toàn bộ '+all.length+' từ trong lịch ôn và thống kê để bắt đầu lại từ đầu. Dữ liệu ở Flashcard, Từ của tôi và các chức năng khác không bị ảnh hưởng.</p><div class="sr-row"><button class="sr-btn" id="sr-reset" style="background:#dc2626;border-color:#dc2626;color:#fff"'+(all.length?'':' disabled')+'>🗑 Đặt lại</button><span class="sr-sub" id="sr-rsmsg" style="margin:0"></span></div></div>';
   var bs=root.querySelector('#sr-book'),ls2=root.querySelector('#sr-lesson');
   function fill(){var b=bs.value;ls2.innerHTML=ls.filter(function(l){return bookOf(l)===b}).map(function(l){return '<option value="'+esc(l)+'">'+esc(l.replace(/^\[[^\]]+\]\s*📖?\s*/,''))+'</option>'}).join('')}
   if(cur&&bs.querySelector('option[value="'+cur+'"]'))bs.value=cur;fill();bs.onchange=fill;
   root.querySelector('#sr-go').onclick=startSession;
+  root.querySelector('#sr-reset').onclick=function(){
+    var n=all.length;if(!n)return;
+    if(!window.confirm('Đặt lại toàn bộ lịch ôn tập ngắt quãng?\n\nSẽ xóa '+n+' từ và thống kê ôn tập. Không thể hoàn tác.'))return;
+    S.cards={};S.log={};S.rs=Date.now();save();refreshBadge();dash();
+    var m=root.querySelector('#sr-rsmsg');if(m)m.textContent='Đã đặt lại. Lịch ôn đang trống.'};
   bindFont();
   root.querySelector('#sr-add').onclick=function(){
     var n=Math.max(1,Math.min(100,parseInt(root.querySelector('#sr-num').value,10)||10)),l=ls2.value,added=0;S.newPerDay=n;
