@@ -2289,6 +2289,10 @@ html.sb-collapsed .brand-logo{width:46px;height:46px;border-width:2px;border-rad
 #panel-flash .fc-card:focus-visible .fc-face{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent);}
 #panel-flash .fc-front::before{inset:16% 12% 22%;border-radius:24px;opacity:.55;--g:color-mix(in srgb,var(--c) 30%,transparent);}
 #panel-flash .fc-han,#panel-flash .fc-front.has-pos .fc-han{color:var(--text);font-weight:600;letter-spacing:.02em;}
+#panel-flash .fc-front.has-pos .fc-han{color:var(--pos-han,var(--text));}
+:root[data-theme="dark"] #panel-flash .fc-front,:root[data-theme="dark"] #panel-flash .fc-back{--pos-fg:var(--pos-d,var(--text));--pos-han:var(--pos-d,var(--text));}
+:root[data-theme="light"] #panel-flash .fc-front{--pos-fg:var(--pos-l,var(--text));--pos-han:var(--pos,var(--text));}
+:root[data-theme="light"] #panel-flash .fc-back{--pos-han:var(--pos,var(--text));}
 #panel-flash .fc-front-type,#panel-flash .fc-front.has-pos .fc-front-type{padding:6px 16px;border:0;border-radius:999px;font-weight:700;letter-spacing:0;
   background:color-mix(in srgb,var(--pos,var(--c)) 16%,var(--surface));color:color-mix(in srgb,var(--pos,var(--c)) 85%,var(--text));}
 #panel-flash .fc-hint{opacity:1;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text-tertiary);}
