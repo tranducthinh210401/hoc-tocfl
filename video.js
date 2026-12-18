@@ -39,6 +39,33 @@
     fail: 'Có lỗi khi xử lý, bạn thử lại sau nhé.'
   };
 
+  /* ---------- chữ giản thể → phồn thể Đài Loan (OpenCC, chạy ngay trên máy, không cần mạng/AI) ---------- */
+  var CC = null, ccP = null;
+  function ensureCC() {
+    if (CC) return Promise.resolve();
+    if (ccP) return ccP;
+    ccP = new Promise(function (res) {
+      var done = function () { try { if (window.OpenCC) CC = window.OpenCC.Converter({ from: 'cn', to: 'twp' }); } catch (e) {} res(); };
+      if (window.OpenCC) return done();
+      var sc = document.createElement('script'); sc.src = 'opencc-cn2t.js?v=1'; sc.onload = done; sc.onerror = function () { ccP = null; res(); };
+      document.head.appendChild(sc);
+      setTimeout(res, 8000);
+    });
+    return ccP;
+  }
+  function toTW(t) {
+    if (!CC || !t) return t;
+    try {
+      var c = CC(t).replace(/臺/g, '台'), a = t.replace(/臺/g, '台');
+      return c === a ? t : c;            /* câu đã là phồn thể thì giữ nguyên */
+    } catch (e) { return t; }
+  }
+  function normalizeVideo(v) {
+    if (v.cv || !CC) return false;
+    v.lines.forEach(function (l) { l[2] = toTW(l[2]); });
+    v.cv = 1; save(); return true;
+  }
+
   /* ---------- pinyin theo từ ---------- */
   var htmlCache = {};
   function wordsOf(zh) {
@@ -244,7 +271,7 @@
   /* ---------- dịch nghĩa Việt theo lô ---------- */
   function translateAll(v) {
     if (translating) return; translating = true;
-    var todo = []; v.lines.forEach(function (l, i) { if (!l[3] || !l[4]) todo.push(i); });   /* l[4]=1: đã chuẩn hoá sang phồn thể Đài Loan */
+    var todo = []; v.lines.forEach(function (l, i) { if (!l[3]) todo.push(i); });
     var total = v.lines.length, batches = [];
     for (var i = 0; i < todo.length; i += BATCH) batches.push(todo.slice(i, i + BATCH));
     var failed = 0, errCode = '', bi = 0;
@@ -259,12 +286,12 @@
     function paint(i) {
       if (!lesson || lesson.id !== v.id) return;
       var el = root.querySelector('.vd-ln[data-i="' + i + '"]');
-      if (el) { var z = el.querySelector('.z'), vv = el.querySelector('.v'); if (v.lines[i][4] && z) z.innerHTML = zhHtml(v.lines[i][2], cfg.py); if (vv) { vv.textContent = v.lines[i][3] || '…'; vv.classList.toggle('wait', !v.lines[i][3]); } }
+      if (el) { var z = el.querySelector('.z'), vv = el.querySelector('.v'); if (vv) { vv.textContent = v.lines[i][3] || '…'; vv.classList.toggle('wait', !v.lines[i][3]); } }
       if (i === cur) showSub(i);
     }
     function run(idxs, attempt) {
       var payload = idxs.map(function (i) { return v.lines[i][2]; });
-      return api('vtrans', { lines: payload, trad: true }).then(function (j) {
+      return api('vtrans', { lines: payload, trad: false }).then(function (j) {
         if (!j.ok) { errCode = j.error || 'fail'; failed++; return fallback(idxs); }   /* AI lỗi/hết lượt → dịch từng câu bằng Google Dịch để vẫn có nghĩa Việt */
         var items = j.data.items || [];
         if (items.length !== idxs.length && attempt < 1 && idxs.length > 1) {      /* lệch số dòng: chia đôi thử lại */
@@ -273,10 +300,7 @@
         }
         idxs.forEach(function (li, k) {
           var it = items[k]; if (!it || !it.v) return;
-          var o = v.lines[li][2];
           v.lines[li][3] = it.v;
-          if (it.z && it.z.length >= o.length * 0.5 && it.z.length <= o.length * 1.6) v.lines[li][2] = it.z;   /* chỉ nhận bản phồn thể nếu độ dài hợp lý */
-          v.lines[li][4] = 1;
           paint(li);
         });
         v.u = Date.now(); saveSoon();
@@ -305,7 +329,13 @@
   /* ---------- bài học ---------- */
   function openLesson(id) {
     if (!isPro()) return locked();
+    var v0 = S.videos.filter(function (x) { return x.id === id && !x.x; })[0]; if (!v0) return home();
+    if (!v0.cv && !CC) { root.innerHTML = '<div class="vd"><div class="vd-empty">Đang chuẩn bị chữ phồn thể…</div></div>'; ensureCC().then(function () { drawLesson(id); }); return; }
+    drawLesson(id);
+  }
+  function drawLesson(id) {
     var v = S.videos.filter(function (x) { return x.id === id && !x.x; })[0]; if (!v) return home();
+    normalizeVideo(v); v.t = toTW(v.t);
     lesson = v; cur = -1; lockIdx = -1; stopIdx = -1;
     root.innerHTML = '<div class="vd">'
       + '<div class="vd-top"><button class="vd-btn sm" id="vd-back">← Quay lại</button><h3>' + esc(v.t || v.id) + '</h3></div>'

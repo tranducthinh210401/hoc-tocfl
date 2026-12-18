@@ -1,0 +1,1 @@
+opencc-cn2t.js: bản đóng gói của opencc-js 1.4.2 (https://github.com/nk2028/opencc-js), giấy phép MIT; dữ liệu từ điển OpenCC (https://github.com/BYVoid/OpenCC), giấy phép Apache-2.0.
