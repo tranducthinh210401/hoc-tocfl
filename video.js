@@ -14,7 +14,7 @@
   function load() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.videos)) return j; } catch (e) {} return { videos: [], t: 0 }; }
   function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 600); }
-  function loadCfg() { try { return Object.assign({ py: true, vi: true, loop: false, stop: false, rate: 1 }, JSON.parse(localStorage.getItem(CFG) || '{}')); } catch (e) { return { py: true, vi: true, loop: false, stop: false, rate: 1 }; } }
+  function loadCfg() { try { return Object.assign({ py: true, vi: true, col: true, loop: false, stop: false, rate: 1 }, JSON.parse(localStorage.getItem(CFG) || '{}')); } catch (e) { return { py: true, vi: true, col: true, loop: false, stop: false, rate: 1 }; } }
   function saveCfg() { try { localStorage.setItem(CFG, JSON.stringify(cfg)); } catch (e) {} }
   function vids() { return S.videos.filter(function (v) { return !v.x; }).sort(function (a, b) { return (b.u || b.a || 0) - (a.u || a.a || 0); }); }
 
@@ -71,16 +71,30 @@
   function wordsOf(zh) {
     var T = window.HZ_TOOLS, out = [];
     if (!T) return [{ t: zh, han: false }];
-    try { T.segmentHan(zh).forEach(function (g) { out.push(g.han ? { t: g.t, han: true, py: cleanPy(T.wordPy(g.t)) } : { t: g.t, han: false }); }); } catch (e) { return [{ t: zh, han: false }]; }
+    try { T.segmentHan(zh).forEach(function (g) { out.push(g.han ? { t: g.t, han: true, py: cleanPy(T.wordPy(g.t)), pos: posOf(g.t) } : { t: g.t, han: false }); }); } catch (e) { return [{ t: zh, han: false }]; }
     /* gộp các ký tự không biết liên tiếp thành từng chữ riêng (đã đúng) */
     return out;
   }
+  /* từ loại của từng từ (lấy từ từ điển của web) → màu giống Flashcard (bảng màu TVPos) */
+  var posCache = {};
+  function posOf(w) {
+    if (w in posCache) return posCache[w];
+    var T = window.HZ_TOOLS, p = '';
+    try { var g = T && T.localGroup(w); p = (g && g.pos) || ''; } catch (e) {}
+    return (posCache[w] = p);
+  }
+  function posVars(label) {
+    var c = window.TVPos && label ? window.TVPos.get(label) : null;
+    return c ? ' style="--pc:' + c.hex + ';--pcl:' + c.dark + ';--pcd:' + c.light + '"' : '';
+  }
+  function posShort(label) { return String(label || '').split(',')[0].trim(); }
   function cleanPy(p) { return String(p || '').replace(/\([^)]*\)/g, '').replace(/\s*[\/,;].*$/, '').replace(/\s+/g, ' ').trim(); }
   function zhHtml(zh, withPy) {
-    var k = (withPy ? 'p' : 'n') + zh; if (htmlCache[k]) return htmlCache[k];
+    var col = cfg.col, k = (withPy ? 'p' : 'n') + (col ? 'c' : 'm') + zh; if (htmlCache[k]) return htmlCache[k];
     var h = wordsOf(zh).map(function (w) {
       if (!w.han) return /^\s+$/.test(w.t) ? '<span class="vd-sp"> </span>' : '<span class="vd-pn">' + esc(w.t) + '</span>';
-      return '<span class="vd-w" data-w="' + esc(w.t) + '" data-py="' + esc(w.py) + '">' + (withPy ? '<i>' + esc(w.py) + '</i>' : '') + '<b>' + esc(w.t) + '</b></span>';
+      var pv = col ? posVars(w.pos) : '';
+      return '<span class="vd-w' + (pv ? ' col' : '') + '" data-w="' + esc(w.t) + '" data-py="' + esc(w.py) + '" data-pos="' + esc(w.pos) + '"' + pv + '>' + (withPy ? '<i>' + esc(w.py) + '</i>' : '') + '<b>' + esc(w.t) + '</b></span>';
     }).join('');
     if (Object.keys(htmlCache).length > 3000) htmlCache = {};
     return (htmlCache[k] = h);
@@ -123,6 +137,8 @@
       '.vd-ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}',
       '.vd-pp{width:48px;height:48px;border-radius:50%;border:0;background:var(--vd);color:#fff;font-size:18px;cursor:pointer}',
       '.vd-w{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px;cursor:pointer;border-radius:8px;padding:1px 3px;vertical-align:bottom}.vd-w:hover{background:color-mix(in srgb,var(--vd) 14%,transparent)}',
+      '.vd-w.col b,.vd-w.col i{color:var(--pcl)}:root[data-theme="dark"] .vd-w.col b,:root[data-theme="dark"] .vd-w.col i{color:var(--pcd)}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .vd-w.col b,:root:not([data-theme="light"]) .vd-w.col i{color:var(--pcd)}}',
+      '.vd-lg{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin-top:10px;font-size:12px}.vd-lg span{display:inline-flex;align-items:center;gap:5px;color:var(--text-secondary,#6e6e73)}.vd-lg i{width:10px;height:10px;border-radius:50%;background:var(--pc)}',
       '.vd-w i{font-style:normal;font-size:.62em;color:var(--vd);line-height:1.2;white-space:nowrap}.vd-w b{font-weight:600;font-family:var(--han-font,inherit)}.vd-pn{margin:0 1px;vertical-align:bottom}.vd-sp{display:inline-block;width:.3em}',
       '.vd-side{display:flex;flex-direction:column;max-height:calc(100vh - 150px);min-height:340px}',
       '.vd-sh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.vd-sh .cnt{font-size:13px;font-weight:700;color:var(--vd);margin-right:auto}',
@@ -341,12 +357,12 @@
       + '<div class="vd-top"><button class="vd-btn sm" id="vd-back">← Quay lại</button><h3>' + esc(v.t || v.id) + '</h3></div>'
       + '<div class="vd-main"><div>'
       + '<div class="vd-pl" id="vd-plwrap"><div id="vd-yt"></div></div>'
-      + '<div class="vd-card vd-sub" id="vd-sub"><div class="z"></div><div class="v"></div></div>'
+      + '<div class="vd-card vd-sub" id="vd-sub"><div class="z"></div><div class="v"></div><div class="vd-lg" id="vd-lg"></div></div>'
       + '<div class="vd-ctl"><button class="vd-btn sm" id="vd-prev" title="Câu trước">⏮ Câu trước</button><button class="vd-pp" id="vd-pp" aria-label="Phát/Tạm dừng">▶</button><button class="vd-btn sm" id="vd-next" title="Câu sau">Câu sau ⏭</button></div>'
       + '<div class="vd-ctl"><button class="vd-btn sm" id="vd-loop">🔁 Lặp câu</button><button class="vd-btn sm" id="vd-stop">⏸ Tự dừng sau mỗi câu</button>'
       + [0.5, 0.75, 1].map(function (r) { return '<button class="vd-btn sm vd-rate" data-r="' + r + '">' + r + '×</button>'; }).join('') + '</div>'
       + '<div id="vd-trs" style="text-align:center;margin-top:8px"></div>'
-      + '</div><div class="vd-card vd-side"><div class="vd-sh"><span class="cnt">' + v.lines.length + ' câu</span><button class="vd-btn sm" id="vd-tpy">Pinyin</button><button class="vd-btn sm" id="vd-tvi">Dịch</button></div>'
+      + '</div><div class="vd-card vd-side"><div class="vd-sh"><span class="cnt">' + v.lines.length + ' câu</span><button class="vd-btn sm" id="vd-tpy">Pinyin</button><button class="vd-btn sm" id="vd-tcol">Màu</button><button class="vd-btn sm" id="vd-tvi">Dịch</button></div>'
       + '<input class="vd-search" id="vd-q" placeholder="Tìm câu trong phụ đề…" autocomplete="off"><div class="vd-list" id="vd-list"></div></div></div></div>';
     $('vd-back').onclick = home;
     renderList();
@@ -369,6 +385,7 @@
   function fmt(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
 
   function syncToggles() {
+    $('vd-tcol').classList.toggle('on', cfg.col); legend();
     $('vd-tpy').classList.toggle('on', cfg.py); $('vd-tvi').classList.toggle('on', cfg.vi);
     $('vd-loop').classList.toggle('on', cfg.loop); $('vd-stop').classList.toggle('on', cfg.stop);
     root.querySelectorAll('.vd-rate').forEach(function (b) { b.classList.toggle('on', +b.dataset.r === cfg.rate); });
@@ -386,15 +403,26 @@
     $('vd-next').onclick = function () { seekTo(Math.min(lesson.lines.length - 1, (cur < 0 ? -1 : cur) + 1), true); };
     $('vd-loop').onclick = function () { cfg.loop = !cfg.loop; lockIdx = cfg.loop ? cur : -1; saveCfg(); syncToggles(); };
     $('vd-stop').onclick = function () { cfg.stop = !cfg.stop; stopIdx = -1; saveCfg(); syncToggles(); };
+    $('vd-tcol').onclick = function () { cfg.col = !cfg.col; saveCfg(); syncToggles(); renderList(); showSub(cur < 0 ? 0 : cur, true); };
     $('vd-tpy').onclick = function () { cfg.py = !cfg.py; saveCfg(); syncToggles(); renderList(); showSub(cur < 0 ? 0 : cur, true); };
     $('vd-tvi').onclick = function () { cfg.vi = !cfg.vi; saveCfg(); syncToggles(); renderList(); showSub(cur < 0 ? 0 : cur, true); };
     root.querySelectorAll('.vd-rate').forEach(function (b) { b.onclick = function () { cfg.rate = +b.dataset.r; saveCfg(); syncToggles(); if (player && player.setPlaybackRate) try { player.setPlaybackRate(cfg.rate); } catch (e) {} }; });
   }
 
+  /* chú thích màu: chỉ liệt kê các từ loại đang có trong câu hiện tại */
+  function legend() {
+    var box = $('vd-lg'); if (!box) return;
+    var l = lesson && lesson.lines[cur < 0 ? 0 : cur];
+    if (!cfg.col || !l) { box.innerHTML = ''; return; }
+    var seen = {}, out = [];
+    wordsOf(l[2]).forEach(function (w) { var p = w.han && posShort(w.pos); if (p && !seen[p] && window.TVPos && window.TVPos.get(p)) { seen[p] = 1; out.push('<span' + posVars(p) + '><i></i>' + esc(p) + '</span>'); } });
+    box.innerHTML = out.join('');
+  }
   function showSub(i, force) {
     var l = lesson && lesson.lines[i], sub = $('vd-sub'); if (!l || !sub) return;
     sub.querySelector('.z').innerHTML = zhHtml(l[2], cfg.py);
     var v = sub.querySelector('.v'); v.textContent = cfg.vi ? (l[3] || '') : ''; v.style.display = cfg.vi ? '' : 'none';
+    legend();
   }
   function markCur() {
     root.querySelectorAll('.vd-ln.on').forEach(function (e) { e.classList.remove('on'); });
@@ -479,7 +507,7 @@
     closePop();
     var p = document.createElement('div'); p.className = 'vd-pop'; p.id = 'vd-pop';
     var gloss = g && g.gloss ? g.gloss : '';
-    p.innerHTML = '<button class="x" aria-label="Đóng">×</button><div class="hw">' + esc(w) + '<button class="vd-btn sm" id="vd-say" aria-label="Nghe">🔊</button></div><div class="py">' + esc(py) + (g && g.tocfl ? ' · ' + esc(g.tocfl) : '') + '</div>'
+    p.innerHTML = '<button class="x" aria-label="Đóng">×</button><div class="hw">' + esc(w) + '<button class="vd-btn sm" id="vd-say" aria-label="Nghe">🔊</button></div><div class="py">' + esc(py) + (g && g.tocfl ? ' · ' + esc(g.tocfl) : '') + '</div>' + (g && g.pos ? '<div class="vd-lg" style="justify-content:flex-start;margin:6px 0 0;font-size:13px"><span' + posVars(g.pos) + '><i></i>' + esc(g.pos) + '</span></div>' : '')
       + '<div class="gl" id="vd-gl">' + (gloss ? esc(gloss) : '<i style="opacity:.65">Chưa có trong từ điển của web…</i>') + '</div>'
       + '<div class="vd-row"><button class="vd-btn sm mw-addbtn" data-han="' + esc(w) + '" data-py="' + esc(py) + '" data-vi="' + esc(gloss) + '" data-pos="' + esc(g && g.pos || '') + '" id="vd-add">＋ Từ của tôi</button>' + (gloss ? '' : '<button class="vd-btn sm" id="vd-ask">✨ Hỏi Lona</button>') + '</div>';
     document.body.appendChild(p);
