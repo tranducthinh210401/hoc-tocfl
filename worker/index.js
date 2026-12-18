@@ -208,6 +208,7 @@ function ytId(s) {
 const YT_CLIENTS = [
   { name: "ANDROID", ver: "20.10.38", ua: "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip", extra: { androidSdkVersion: 34, osName: "Android", osVersion: "14" }, num: "3" },
   { name: "IOS", ver: "20.10.4", ua: "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)", extra: { deviceMake: "Apple", deviceModel: "iPhone16,2", osName: "iPhone", osVersion: "18.3.2.22D82" }, num: "5" },
+  { name: "WEB_EMBEDDED_PLAYER", ver: "1.20250310.01.00", ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", extra: {}, num: "56", embed: true },
   { name: "TVHTML5_SIMPLY_EMBEDDED_PLAYER", ver: "2.0", ua: "Mozilla/5.0 (PlayStation; PlayStation 4/12.00) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.4 Safari/605.1.15", extra: {}, num: "85", embed: true },
 ];
 async function ytPlayer(id, c) {
@@ -293,9 +294,18 @@ async function ytMeta(id) {
   }
   return { title: "", author: "" };
 }
+/* Video đã lấy được phụ đề một lần thì nhớ 30 ngày: lần sau (và người khác) dùng lại, không phải hỏi YouTube/Supadata nữa → không tốn lượt, không bị chặn. */
 async function handleYt(env, req, body, h) {
   const id = ytId(body.url || body.id);
   if (!id) return json({ ok: false, error: "bad_url" }, 400, h);
+  let cache = null, ck = null;
+  try { cache = caches.default; ck = new Request("https://yt-cache.tilo.invalid/v2/" + id); } catch (e) { cache = null; }
+  if (cache) { try { const hit = await cache.match(ck); if (hit) return json(await hit.json(), 200, h); } catch (e) {} }
+  const res = await handleYtFetch(env, req, body, h, id);
+  if (cache && res.status === 200) { try { await cache.put(ck, new Response(await res.clone().text(), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=2592000" } })); } catch (e) {} }
+  return res;
+}
+async function handleYtFetch(env, req, body, h, id) {
   /* Chỉ tài khoản Pro dùng được (web kiểm tra). VIDEO_DAILY = 0 hoặc bỏ trống: không giới hạn số video; đặt số > 0 nếu muốn giới hạn theo IP mỗi ngày. */
   const cap = parseInt(env.VIDEO_DAILY || "0", 10) || 0;
   const lim = cap ? await bump(env, req, "y", cap, false) : { over: false, n: 0 };
