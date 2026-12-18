@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var panel = document.getElementById('panel-hoc'); if (!panel) return;
+  var root = document.createElement('div'); root.id = 'hc-root'; panel.appendChild(root); /* thanh ngang + banner do index.html dựng bên ngoài root */
   var KEY = 'acc_hoc', NS = [5, 10, 15, 20];
   var S = { learned: {}, cfg: { n: 10, book: '', lesson: '' }, sess: null, rs: {}, log: {}, t: 0 };
   var flip = false, busy = false, view = 'dash', idxCache = null;
@@ -97,7 +98,7 @@
       return '<div class="hc-lsn"><div class="nm">' + esc(nm) + '<small>' + d + '/' + p.length + ' từ' + (d === p.length && p.length ? ' ✓' : '') + '</small></div><div class="hc-bar"><i style="width:' + (p.length ? 100 * d / p.length : 0) + '%"></i></div><button class="hc-btn ghost" style="height:34px;padding:0 14px;font-size:13px" data-a="lesson" data-l="' + esc(l) + '">Học bài</button></div>';
     }).join('');
     var resume = sess ? '<div class="hc-card" style="border-color:var(--c)"><h3>Đang có một đợt học dở</h3><p class="hc-sub" style="margin:0 0 10px">' + sess.words.length + ' từ · ' + (sess.phase === 'quiz' ? 'đang ở phần Quiz (câu ' + Math.min(sess.qi + 1, sess.qs.length) + '/' + sess.qs.length + ')' : 'đang học từ mới (còn ' + sess.queue.length + ' từ)') + '</p><div class="hc-row"><button class="hc-btn" data-a="resume">Tiếp tục</button><button class="hc-btn ghost" data-a="drop">Bỏ đợt này</button></div></div>' : '';
-    panel.innerHTML = '<div class="hc-wrap"><h2>Học theo đợt</h2><p class="hc-sub">Chọn giáo trình và số từ mỗi đợt. Học từng từ như flashcard; hết đợt, web tự chuyển sang quiz hỗn hợp để ôn đúng những từ đó, rồi tính vào tiến độ của giáo trình.</p>'
+    root.innerHTML = '<div class="hc-wrap"><p class="hc-sub">Chọn giáo trình và số từ mỗi đợt. Học từng từ như flashcard; hết đợt, web tự chuyển sang quiz hỗn hợp để ôn đúng những từ đó, rồi tính vào tiến độ của giáo trình.</p>'
       + resume
       + '<div class="hc-card"><h3>Chọn giáo trình đang học</h3><div class="hc-books">' + bookCards + '</div></div>'
       + '<div class="hc-card"><h3>Mục tiêu từ mới mỗi đợt</h3><div class="hc-seg">' + NS.map(function (x) { return '<button data-a="n" data-n="' + x + '" class="' + (x === n ? 'on' : '') + '">' + x + ' từ</button>'; }).join('') + '</div></div>'
@@ -132,7 +133,7 @@
     var back = '<div class="hc-han" style="font-size:clamp(40px,9vw,68px)">' + esc(it.han) + '</div><div class="hc-py">' + esc(it.pinyin || '') + '</div><div class="hc-vi">' + esc(it.nghia || '') + '</div>'
       + '<button class="hc-spk" data-a="spk" aria-label="Nghe">🔊</button>'
       + (ex && ex.han ? '<div class="hc-ex"><div class="z">' + esc(ex.han) + '</div>' + (ex.pinyin ? '<div class="p">' + esc(ex.pinyin) + '</div>' : '') + (ex.vi ? '<div class="v">' + esc(ex.vi) + '</div>' : '') + '</div>' : '');
-    panel.innerHTML = '<div class="hc-wrap"><div class="hc-top"><button class="hc-btn ghost" style="height:36px;padding:0 14px;font-size:13px" data-a="exit">← Thoát</button><h3>Học từ mới</h3><span class="cnt">' + done + '/' + s.words.length + '</span></div>'
+    root.innerHTML = '<div class="hc-wrap"><div class="hc-top"><button class="hc-btn ghost" style="height:36px;padding:0 14px;font-size:13px" data-a="exit">← Thoát</button><h3>Học từ mới</h3><span class="cnt">' + done + '/' + s.words.length + '</span></div>'
       + '<div class="hc-prog"><i style="width:' + (100 * done / s.words.length) + '%"></i></div>' + dots()
       + '<div class="hc-face" data-a="flip"' + posVars(it) + '>' + (flip ? back : front) + '</div>'
       + '<div class="hc-grade"><button class="hc-g no" data-a="no">✗ Quên</button><button class="hc-g yes" data-a="yes">✓ Thuộc</button></div>'
@@ -186,7 +187,7 @@
     var q = s.qs[s.qi], it = item(q.k), t = q.t, total = s.qs.length;
     var prompt = t === 'zh2vi' || t === 'zh2py' ? '<div class="pr">' + esc(it.han) + '</div>' : t === 'listen' ? '<button class="hc-spk" data-a="qspk" style="width:70px;height:70px;font-size:30px" aria-label="Nghe">🔊</button>' : t === 'vi2zh' ? '<div class="pr vi">' + esc(it.nghia) + '</div>' : '<div class="pr vi" style="color:var(--c)">' + esc(it.pinyin) + '</div>';
     var zh = t === 'vi2zh' || t === 'py2zh';
-    panel.innerHTML = '<div class="hc-wrap"><div class="hc-top"><button class="hc-btn ghost" style="height:36px;padding:0 14px;font-size:13px" data-a="exit">← Thoát</button><h3>Quiz hỗn hợp</h3><span class="cnt">' + (s.qi + 1) + '/' + total + '</span></div>'
+    root.innerHTML = '<div class="hc-wrap"><div class="hc-top"><button class="hc-btn ghost" style="height:36px;padding:0 14px;font-size:13px" data-a="exit">← Thoát</button><h3>Quiz hỗn hợp</h3><span class="cnt">' + (s.qi + 1) + '/' + total + '</span></div>'
       + '<div class="hc-prog"><i style="width:' + (100 * s.qi / total) + '%"></i></div>'
       + '<div class="hc-q"><div class="lb">' + LB[t] + '</div>' + prompt + '</div>'
       + '<div class="hc-opts">' + q.o.map(function (k, i) { var d = item(k); return '<button class="hc-o' + (zh ? ' zh' : '') + '" data-a="opt" data-i="' + i + '">' + esc(txt(d, t)) + '</button>'; }).join('') + '</div>'
@@ -220,7 +221,7 @@
     var dk = dayKey(); S.log[dk] = (S.log[dk] || 0) + s.words.length;
     var words = s.words.slice(), wrong = s.wrong.slice(), scope = s.scope; S.sess = null; save();
     var pool = scopeWords(scope.book, scope.lesson), done = nDone(pool), left = pool.length - done, n = NS.indexOf(S.cfg.n) >= 0 ? S.cfg.n : 10;
-    panel.innerHTML = '<div class="hc-wrap"><div class="hc-card hc-res"><div style="font-size:42px">' + (pct >= 80 ? '🎉' : '💪') + '</div><div class="big">' + pct + '%</div><div class="hc-sub" style="margin:4px 0 0">Đúng ngay lần đầu ' + good + '/' + first.length + ' câu · đã thêm ' + words.length + ' từ vào tiến độ</div></div>'
+    root.innerHTML = '<div class="hc-wrap"><div class="hc-card hc-res"><div style="font-size:42px">' + (pct >= 80 ? '🎉' : '💪') + '</div><div class="big">' + pct + '%</div><div class="hc-sub" style="margin:4px 0 0">Đúng ngay lần đầu ' + good + '/' + first.length + ' câu · đã thêm ' + words.length + ' từ vào tiến độ</div></div>'
       + '<div class="hc-card"><h3>Các từ trong đợt này</h3><div class="hc-wl">' + words.map(function (k) { var it = item(k), bad = wrong.indexOf(k) >= 0; return '<div class="hc-w' + (bad ? ' ng' : '') + '"><span class="z">' + esc(it.han) + '</span><span class="m"><b>' + esc(it.pinyin || '') + '</b>' + esc((it.nghia || '').slice(0, 80)) + '</span><span class="s">' + (bad ? '✗' : '✓') + '</span></div>'; }).join('') + '</div>'
       + '<div class="hc-note">' + (wrong.length ? wrong.length + ' từ làm sai đã vào lịch Ôn tập ngắt quãng để ôn lại sớm.' : 'Tất cả các từ đã vào lịch Ôn tập ngắt quãng.') + '</div></div>'
       + '<div class="hc-card"><h3>Tiến độ</h3><div class="hc-bar" style="height:10px;margin-bottom:8px"><i style="width:' + (pool.length ? 100 * done / pool.length : 0) + '%;background:#16a34a"></i></div><p class="hc-sub" style="margin:0 0 12px">Đã học ' + done + '/' + pool.length + ' từ' + (left ? ' · còn ' + left + ' từ (~' + Math.ceil(left / n) + ' đợt)' : ' — bạn đã học hết phần này! 🎉') + '</p>'

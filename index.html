@@ -11385,7 +11385,7 @@ window.dkLookup = run;
 </script>
 <script src="firebase-config.js?v=2"></script>
 <script src="srs.js?v=8"></script>
-<script src="hoc.js?v=1"></script>
+<script src="hoc.js?v=2"></script>
 <script src="tro-ly.js?v=20261216b" defer></script>
 <script src="tai-khoan.js?v=15" defer></script>
 <script id="exam-js">
@@ -12346,7 +12346,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   var CFG={
     home:{prop:'',rainbow:1,v:0},score:{prop:'trophy',v:1},dict:{prop:'books',glyph:'字愛書',v:2},listen:{prop:'notes',v:0},
     type:{prop:'quill',v:1},list:{prop:'books',glyph:'詞學語',v:2},flash:{prop:'cards',v:0},talk:{prop:'speech',v:1},
-    reflex:{prop:'wand',v:2},match:{prop:'slippers',rainbow:1,v:0},quiz:{prop:'',glyph:'?!☆',v:1},mywords:{prop:'chest',v:2},
+    reflex:{prop:'wand',v:2},match:{prop:'slippers',rainbow:1,v:0},quiz:{prop:'',glyph:'?!☆',v:1},mywords:{prop:'chest',v:2},hoc:{prop:'cards',v:1},
     video:{prop:'play',v:0},srs:{prop:'hourglass',v:1},exam:{prop:'scroll',v:2},fruit:{prop:'basket',v:0},mario:{prop:'mushroom',rainbow:1,v:1},
     fish:{prop:'fish',v:2},hang:{prop:'',glyph:'A?Z',v:0},special:{prop:'wand',rainbow:1,v:1}
   };
@@ -12658,7 +12658,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   }
   /* Ôn tập · Từ của tôi · Học qua video: nội dung do srs.js / mywords.js / video.js dựng sau khi trang tải.
      Ở đây chỉ bảo đảm khung giống Từ điển: thanh tiêu đề có nhãn chức năng, banner nằm ngay dưới thanh tiêu đề. */
-  var TRIO={srs:1,mywords:1,video:1};
+  var TRIO={srs:1,mywords:1,video:1,hoc:1};
   function trio(panel){
     var key=panel.id.replace('panel-','');if(!TRIO[key])return;
     var inf=info(key);if(!inf)return;
