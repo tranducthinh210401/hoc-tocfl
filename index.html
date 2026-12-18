@@ -13108,9 +13108,12 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
     scan();setTimeout(scan,600);setTimeout(scan,1800);
     var host=document.querySelector('.wrap')||document.body;
     if('MutationObserver' in window){obs=new MutationObserver(function(ms){
-      for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'||m.addedNodes.length){later();return;}}
+      /* Quét NGAY trong lúc DOM vừa đổi (trước khi trình duyệt vẽ khung hình) để khung trắng không kịp hiện ra rồi mới đổi sang nền công chúa */
+      for(var i=0;i<ms.length;i++){var m=ms[i],hit=m.type==='attributes';
+        if(!hit)for(var j=0;j<m.addedNodes.length;j++){if(m.addedNodes[j].nodeType===1){hit=true;break;}}
+        if(hit){clearTimeout(timer);scan();later(250);return;}}
     });obs.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});}
-    document.addEventListener('click',function(){later(120);later(700);},true);
+    document.addEventListener('click',function(){requestAnimationFrame(scan);later(120);later(700);},true);
     window.addEventListener('resize',function(){cards.forEach(function(C){C.sig='';});later(200);});
     setInterval(scan,2500);
     if(reduce){setTimeout(function(){cards.forEach(function(C){C.draw(0);});},300);setInterval(function(){cards.forEach(function(C){C.draw(0);});},1500);return;}
