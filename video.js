@@ -618,6 +618,7 @@
   function pScore(k, i) { return (lesson.pg && lesson.pg[k] && lesson.pg[k][i]) || 0; }
   function doneCount(k) { var n = 0; lesson.lines.forEach(function (l, i) { if (pScore(k, i) >= 80) n++; }); return n; }
   function record(k, i, s) {
+    try { if (window.AnsSFX) { if (s >= 80) { window.AnsSFX.ok(); } else { window.AnsSFX.bad(); } } } catch (e) {}
     lesson.pg = lesson.pg || {}; var o = lesson.pg[k] = lesson.pg[k] || {};
     if (s > (o[i] || 0)) { o[i] = s; lesson.u = Date.now(); saveSoon(); }
     refreshProg();

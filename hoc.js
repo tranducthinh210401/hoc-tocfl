@@ -202,6 +202,7 @@
     btns.forEach(function (b, j) { b.disabled = true; if (q.o[j] === q.k) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
     var fb = document.getElementById('hc-fb'); fb.className = 'hc-fb ' + (ok ? 'ok' : 'bad');
     fb.textContent = ok ? 'Chính xác! ✓' : 'Chưa đúng — đáp án: ' + it.han + ' (' + (it.pinyin || '') + ') ' + (it.nghia || '').slice(0, 50);
+    try { if (window.AnsSFX) { if (ok) { window.AnsSFX.ok(); } else { window.AnsSFX.bad(); } } } catch (e) {}
     if (q.t !== 'listen') say(it);
     if (!ok) {
       miss(it); q.r = 2;
@@ -216,6 +217,7 @@
   function finish() {
     view = 'done'; var s = S.sess; if (!s) return dash();
     var first = s.qs.filter(function (q) { return !q.retry; }), good = first.filter(function (q) { return q.r === 1; }).length, pct = first.length ? Math.round(100 * good / first.length) : 100;
+    try { if (window.AnsSFX) setTimeout(function () { window.AnsSFX.done(pct); }, 300); } catch (e) {}
     var ts = Date.now(), added = 0;
     s.words.forEach(function (k) { S.learned[k] = ts; var it = item(k); try { if (it && window.SRS && window.SRS.add(it)) added++; } catch (e) {} });
     var dk = dayKey(); S.log[dk] = (S.log[dk] || 0) + s.words.length;
