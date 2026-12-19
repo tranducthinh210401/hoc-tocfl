@@ -122,7 +122,7 @@ function render(){
   var h='<h2>Từ của tôi</h2><p class="mw-sub">Gặp từ nào chưa biết thì thêm vào đây. Mỗi danh sách là một “giáo trình” riêng: học bằng Flashcard, Quiz, Nghe viết, Gõ từ, Ghép cặp… như giáo trình thường, và từ mới tự vào lịch Ôn tập ngắt quãng. Lưu theo tài khoản đăng nhập.</p>';
   h+='<div class="mw-card"><div class="mw-row"><select id="mw-list" aria-label="Danh sách">'+ls.map(function(l){return '<option value="'+l.id+'"'+(l.id===curList?' selected':'')+'>'+esc(l.name)+' ('+liveWords().filter(function(w){return w.l===l.id}).length+')</option>'}).join('')+'</select>'
    +'<button class="mw-btn ghost" id="mw-newl">＋ Danh sách mới</button>'+(cur?'<button class="mw-btn ghost" id="mw-ren">Đổi tên</button><button class="mw-btn ghost danger" id="mw-dell">Xóa danh sách</button>':'')+'</div></div>';
-  h+='<div class="mw-card"><h3>Thêm từ mới</h3><div class="mw-row"><input id="mw-smart" placeholder="Gõ chữ Hán hoặc nghĩa tiếng Việt, rồi bấm Enter" autocomplete="off"><button class="mw-btn big" id="mw-quick">✨ Thêm tự động</button></div><div class="mw-hint">Chỉ cần gõ chữ Hán <i>hoặc</i> nghĩa tiếng Việt — pinyin, nghĩa và ví dụ sẽ tự điền từ giáo trình hoặc nhờ Lona dịch.</div><details class="mw-more"><summary>Muốn tự điền/chỉnh tay?</summary><div class="mw-row" style="margin:8px 0"><button class="mw-btn" id="mw-fill">✨ Chỉ tra &amp; điền (xem trước)</button></div>'
+  h+='<div class="mw-card"><h3>Thêm từ mới</h3><div class="mw-row"><input id="mw-smart" placeholder="Gõ chữ Hán hoặc nghĩa tiếng Việt, rồi bấm Enter" autocomplete="off"><button class="mw-btn big" id="mw-quick">✨ Thêm tự động</button></div><div class="mw-hint">Chỉ cần gõ chữ Hán <i>hoặc</i> nghĩa tiếng Việt — pinyin, nghĩa và ví dụ sẽ tự điền từ giáo trình hoặc nhờ Tilo dịch.</div><details class="mw-more"><summary>Muốn tự điền/chỉnh tay?</summary><div class="mw-row" style="margin:8px 0"><button class="mw-btn" id="mw-fill">✨ Chỉ tra &amp; điền (xem trước)</button></div>'
    +'<div class="mw-grid"><label>Chữ Hán<input id="mw-han" placeholder="例：學習" autocomplete="off"></label><label>Pinyin<input id="mw-py" placeholder="xuéxí" autocomplete="off"></label><label class="w2">Nghĩa tiếng Việt<input id="mw-vi" placeholder="học tập" autocomplete="off"></label><label>Loại từ (tuỳ chọn)<input id="mw-pos" placeholder="động từ" autocomplete="off"></label></div><div class="mw-row" style="margin-top:10px"><button class="mw-btn" id="mw-add">Thêm bản đã điền</button></div></details><div class="mw-row" style="margin-top:6px"><span class="mw-msg" id="mw-msg"></span></div></div>'
    ;
   if(cur){
@@ -130,7 +130,7 @@ function render(){
     if(liveWords().some(function(w){return w.l===curList})){
       h+='<div class="mw-study"><b>Học danh sách này:</b>'+[['flash','Flashcard'],['quiz','Quiz'],['listen','Nghe viết'],['type','Gõ từ'],['match','Ghép cặp'],['list','Danh sách từ']].map(function(t){return '<button class="mw-chip" data-go="'+t[0]+'">'+t[1]+'</button>'}).join('')+'<button class="mw-chip srs" data-go="srs">＋ Cả danh sách vào Ôn tập</button></div>';
     }
-    h+='<div class="mw-list">'+(ws.length?ws.map(function(w){return '<div class="mw-w"><button class="mw-spk" data-say="'+esc(w.han)+'" aria-label="Nghe">🔊</button><div class="mw-wt"><span class="mw-h">'+esc(w.han)+'</span><span class="mw-p">'+esc(w.py)+'</span><div class="mw-v">'+esc(w.vi)+(w.pos?' <i>· '+esc(w.pos)+'</i>':'')+'</div></div><button class="mw-x" data-del="'+w.id+'" aria-label="Xóa">✕</button></div>'}).join(''):'<div class="mw-empty">'+(qq?'Không có từ nào khớp.':'Chưa có từ nào. Thêm từ đầu tiên ở khung phía trên, hoặc bấm nút “＋” ở thẻ từ của Lona / Từ điển.')+'</div>')+'</div></div>';
+    h+='<div class="mw-list">'+(ws.length?ws.map(function(w){return '<div class="mw-w"><button class="mw-spk" data-say="'+esc(w.han)+'" aria-label="Nghe">🔊</button><div class="mw-wt"><span class="mw-h">'+esc(w.han)+'</span><span class="mw-p">'+esc(w.py)+'</span><div class="mw-v">'+esc(w.vi)+(w.pos?' <i>· '+esc(w.pos)+'</i>':'')+'</div></div><button class="mw-x" data-del="'+w.id+'" aria-label="Xóa">✕</button></div>'}).join(''):'<div class="mw-empty">'+(qq?'Không có từ nào khớp.':'Chưa có từ nào. Thêm từ đầu tiên ở khung phía trên, hoặc bấm nút “＋” ở thẻ từ của Tilo / Từ điển.')+'</div>')+'</div></div>';
   }
   root.innerHTML=h;
   set('mw-han',keep.han);set('mw-py',keep.py);set('mw-vi',keep.vi);set('mw-pos',keep.pos);set('mw-smart',keep.smart);
@@ -152,7 +152,7 @@ function wire(){
     var t=$('mw-smart').value.trim()||$('mw-han').value.trim();if(!t){msg('Hãy nhập chữ Hán hoặc nghĩa tiếng Việt vào ô tra.',1);return}
     var b=$('mw-fill');b.disabled=true;b.textContent='Đang tra…';var my=++fillSeq;msg('');
     resolve(t).then(function(r){if(my!==fillSeq)return;$('mw-han').value=r.han||'';$('mw-py').value=r.pinyin||'';$('mw-vi').value=r.nghia||'';$('mw-pos').value=r.pos||'';msg('Đã điền — kiểm tra lại rồi bấm Thêm.')})
-     .catch(function(e){msg(e&&/limit/.test(e.message)?'Hôm nay Lona đã hết lượt tra miễn phí, bạn tự điền nhé.':'Chưa tra được, bạn tự điền nhé.',1)})
+     .catch(function(e){msg(e&&/limit/.test(e.message)?'Hôm nay Tilo đã hết lượt tra miễn phí, bạn tự điền nhé.':'Chưa tra được, bạn tự điền nhé.',1)})
      .then(function(){b.disabled=false;b.innerHTML='✨ Chỉ tra &amp; điền (xem trước)'});
   };
   $('mw-fill').onclick=run;
@@ -168,7 +168,7 @@ function wire(){
     resolve(t).then(function(r){
       if(!r.han||!r.nghia){msg('Chưa tra ra từ này, bạn mở "tự điền/chỉnh tay" để nhập nhé.',1);return}
       var rr=window.MYW.add({han:r.han,pinyin:r.pinyin,nghia:r.nghia,pos:r.pos,ex:r.ex||[]},curList);finishAdd(rr);
-    }).catch(function(e){msg(e&&/limit/.test(e.message)?'Hôm nay Lona đã hết lượt tra miễn phí, bạn mở "tự điền/chỉnh tay" để nhập nhé.':'Chưa tra được (mạng?), bạn mở "tự điền/chỉnh tay" để nhập nhé.',1)})
+    }).catch(function(e){msg(e&&/limit/.test(e.message)?'Hôm nay Tilo đã hết lượt tra miễn phí, bạn mở "tự điền/chỉnh tay" để nhập nhé.':'Chưa tra được (mạng?), bạn mở "tự điền/chỉnh tay" để nhập nhé.',1)})
      .then(function(){busy=false;var q2=$('mw-quick');if(q2){q2.disabled=false;q2.innerHTML='✨ Thêm tự động'}});
   };
   $('mw-quick').onclick=quick;$('mw-smart').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();quick()}};
@@ -212,7 +212,7 @@ function css(){
   +'@media (max-width:560px){.mw-grid{grid-template-columns:1fr}}';
   document.head.appendChild(s);
 }
-/* nút “＋ Từ của tôi” ở Từ điển và Lona */
+/* nút “＋ Từ của tôi” ở Từ điển và Tilo */
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.mw-addbtn');if(!b)return;e.preventDefault();e.stopPropagation();
   var d=b.dataset;window.MYW.add({han:d.han,pinyin:d.py,nghia:d.vi,pos:d.pos,ex:d.exh?[{han:d.exh,pinyin:d.exp||'',vi:d.exv||''}]:[]});

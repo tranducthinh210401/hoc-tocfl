@@ -160,7 +160,7 @@ function ex(c){var x=c.x;if(!x||!x.han)return '';
   return '<div class="sr-ex"><div class="sr-exh"><div class="z">'+esc(x.han)+'</div><button class="sr-spk sr-exspk" id="sr-exspk" aria-label="Nghe câu ví dụ" style="width:34px;height:34px;font-size:14px;flex:none">🔊</button></div>'
    +(p?'<div class="p">'+esc(p)+'</div>':'')+'<div class="v" id="sr-exv">'+esc(x.vi||'')+'</div></div>';
 }
-/* Ví dụ chưa có nghĩa tiếng Việt thì nhờ chuỗi dịch của Lona điền, rồi lưu lại */
+/* Ví dụ chưa có nghĩa tiếng Việt thì nhờ chuỗi dịch của Tilo điền, rồi lưu lại */
 function fillExVi(){
   var c=cur;if(!c||!c.x||!c.x.han||c.x.vi||!window.TRO_TRANSLATE)return;
   window.TRO_TRANSLATE(c.x.han.slice(0,120),'zh2vi').then(function(r){

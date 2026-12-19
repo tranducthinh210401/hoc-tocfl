@@ -1,9 +1,9 @@
-/* Trợ lý Lona — trò chuyện tiếng Hoa (phồn thể) ⇄ Việt — © 2026 Học TOCFL cùng Thịnh & Loan
+/* Trợ lý Tilo — trò chuyện tiếng Hoa (phồn thể) ⇄ Việt — © 2026 Học TOCFL cùng Thịnh & Loan
    Nguồn tra cứu: (1) kho từ vựng TOCFL trong trang (chính xác nhất, có ví dụ),
    (2) Google Translate (gtx) ra zh-TW + pinyin, (3) MyMemory dự phòng. */
 (function(){
 'use strict';
-var IMG='tro-ly-avatar.jpg?v=20261101c';
+var IMG='tro-ly-avatar.jpg?v=20261219t';
 /* Địa chỉ máy chủ trung gian (xem worker/README.md). Để trống = dùng dịch miễn phí, chưa có giải thích ngữ pháp bằng AI. */
 var API=(window.TRO_LY_API||'https://tro-ly-tocfl.tranducthinh210401.workers.dev').replace(/\/$/,'');
 var CJK=/[㐀-䶿一-鿿豈-﫿]/;
@@ -220,16 +220,16 @@ function speak(txt,btn){
 }
 
 /* ---------- Giao diện ---------- */
-var fab=document.createElement('button');fab.className='ta-fab';fab.type='button';fab.title='Trợ lý ảo Lona';fab.setAttribute('aria-label','Mở trợ lý ảo Lona');
-fab.innerHTML='<span class="ta-lbl">'+(window.ACC_GATE&&!window.ACC_GATE.pro?'🔒 ':'')+'Trò chuyện với Lona</span>';
+var fab=document.createElement('button');fab.className='ta-fab';fab.type='button';fab.title='Trợ lý ảo Tilo';fab.setAttribute('aria-label','Mở trợ lý ảo Tilo');
+fab.innerHTML='<span class="ta-lbl">'+(window.ACC_GATE&&!window.ACC_GATE.pro?'🔒 ':'')+'Trò chuyện với Tilo</span>';
 document.body.appendChild(fab);
-var panel=document.createElement('div');panel.className='ta-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Trợ lý ảo Lona');
-panel.innerHTML='<div class="ta-h"><img src="'+IMG+'" alt=""><div class="ta-ht"><b>Trợ lý ảo Lona</b><small>Hỏi gì cũng được</small></div><button class="ta-x" type="button" aria-label="Đóng">×</button></div>'
+var panel=document.createElement('div');panel.className='ta-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Trợ lý ảo Tilo');
+panel.innerHTML='<div class="ta-h"><img src="'+IMG+'" alt=""><div class="ta-ht"><b>Trợ lý ảo Tilo</b><small>Hỏi gì cũng được</small></div><button class="ta-x" type="button" aria-label="Đóng">×</button></div>'
 
  +'<div class="ta-body ta-dict"><div class="ta-modes"><button type="button" data-m="auto" class="on">Tự nhận</button><button type="button" data-m="zh2vi">繁 → Việt</button><button type="button" data-m="vi2zh">Việt → 繁</button></div>'
  +'<div class="ta-in"><textarea rows="1" placeholder="Gõ chữ Hán / tiếng Việt…" enterkeyhint="search"></textarea><button class="ta-go" type="button">Dịch</button></div>'
  +'<div class="ta-out"></div><div class="ta-hist"></div></div>'
- +'<div class="ta-chat" hidden><div class="ta-msgs"></div><div class="ta-sug"></div><div class="ta-in ta-cin"><textarea rows="1" placeholder="Nhắn cho Lona…" enterkeyhint="send"></textarea><button class="ta-go" type="button" aria-label="Gửi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>'
+ +'<div class="ta-chat" hidden><div class="ta-msgs"></div><div class="ta-sug"></div><div class="ta-in ta-cin"><textarea rows="1" placeholder="Nhắn cho Tilo…" enterkeyhint="send"></textarea><button class="ta-go" type="button" aria-label="Gửi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>'
  +'<div class="ta-foot">© 2026 Học TOCFL cùng Thịnh &amp; Loan</div>';
 document.body.appendChild(panel);
 var ta=$('textarea',panel),out=$('.ta-out',panel),go=$('.ta-go',panel),histEl=$('.ta-hist',panel);
@@ -511,7 +511,7 @@ function richHtml(text){
   var P=parseReply(text),got=P.secs.filter(function(s){return s.type!=='intro'}).length;
   if(!got&&!P.head)return null;
   var kinds=P.secs.map(function(x){return x.type}),badge=kinds.indexOf('trans')>=0?'Dịch đoạn văn':P.head?'Từ vựng':kinds.indexOf('struct')>=0?'Ngữ pháp':kinds.indexOf('ex')>=0?'Ví dụ':'';
-  var h='<div class="ta-rich"><div class="ta-who"><img src="tro-ly-avatar.jpg" alt=""><b>Lona</b>'+(badge?'<span class="ta-tag">'+badge+'</span>':'')+'</div>';
+  var h='<div class="ta-rich"><div class="ta-who"><img src="'+IMG+'" alt=""><b>Tilo</b>'+(badge?'<span class="ta-tag">'+badge+'</span>':'')+'</div>';
   if(P.head){
     var hm=P.head.match(/\*\*\s*([^*]+?)\s*\*\*\s*(\/[^\/]+\/)?\s*(.*)$/),zh=hm?hm[1]:'',py=hm&&hm[2]?hm[2]:'',tail=hm?hm[3]:'';
     var badges=tail.split(/[·•|]/).map(function(x){return x.replace(/^[\s,]+|[\s,]+$/g,'')}).filter(Boolean);
@@ -658,7 +658,7 @@ function addMsg(role,text){
 }
 function renderConvo(){
   msgsEl.innerHTML='';
-  if(!convo.length)addMsg('assistant','Xin chào! Mình là trợ lý ảo Lona của Thịnh & Loan 💕 Bạn cứ hỏi về từ vựng, ngữ pháp hay nhờ dịch/sửa câu tiếng Hoa nhé.');
+  if(!convo.length)addMsg('assistant','Xin chào! Mình là trợ lý ảo Tilo của Thịnh & Loan 💕 Bạn cứ hỏi về từ vựng, ngữ pháp hay nhờ dịch/sửa câu tiếng Hoa nhé.');
   convo.forEach(function(m){addMsg(m.role,m.content)});
   sugEl.style.display=convo.length?'none':'';
 }
@@ -710,7 +710,7 @@ var ZHQ_RE=wre(['là gì','nghĩa là gì','có nghĩa là gì','nghĩa gì','ng
 var ZHQ_ZH=/(是?什麼意思|是?什么意思|是什麼|是什么|意思是|怎麼說|怎么说)/;
 var VIQ_RE=wre(['là gì','nghĩa là gì','là j','nói thế nào','nói sao','nói như thế nào','viết thế nào','viết sao','viết như thế nào','viết chữ','chữ hán','chữ trung','chữ hoa','tiếng trung','tiếng hoa','tiếng đài','tiếng quan thoại','tiếng hán','dịch sang','dịch ra','trong tiếng','bằng tiếng']);
 var NOINT_RE=wre(['ngữ pháp','cấu trúc','cách dùng','khác nhau','phân biệt','so sánh','giải thích câu','sửa câu','sai ở đâu']);
-var FILL1=wre(['cho mình hỏi','cho tôi hỏi','cho hỏi','mình hỏi','tôi hỏi','hỏi','cho mình biết','bạn ơi','lona ơi','ơi','nhé','nha','nhỉ','vậy','ạ','với','giúp mình','giúp'],'giu');
+var FILL1=wre(['cho mình hỏi','cho tôi hỏi','cho hỏi','mình hỏi','tôi hỏi','hỏi','cho mình biết','bạn ơi','lona ơi','tilo ơi','ơi','nhé','nha','nhỉ','vậy','ạ','với','giúp mình','giúp'],'giu');
 var LANGS=['tiếng đài loan','tiếng quan thoại','tiếng trung','tiếng hoa','tiếng đài','tiếng hán','chữ hán','chữ trung','chữ hoa','chữ phồn thể','phồn thể'],LPRE=['','bằng ','trong ','dịch sang ','dịch ra ','nói bằng ','viết bằng ','viết chữ ','viết '],LCOMBO=[];
 LPRE.forEach(function(p){LANGS.forEach(function(l){LCOMBO.push(p+l)})});
 var FILL2=wre(LCOMBO.concat(['nghĩa là gì','có nghĩa là gì','là gì','là j','nói thế nào','nói sao','nói như thế nào','viết thế nào','viết sao','viết như thế nào','viết chữ','viết','dịch sang','dịch ra','dịch','chữ hán','chữ trung','chữ hoa','trong tiếng','bằng tiếng','tiếng trung','tiếng hoa','tiếng đài','tiếng quan thoại','tiếng hán','thế nào','như thế nào','từ','cụm từ','câu']),'giu');
@@ -720,13 +720,13 @@ function detectIntent(text){
     if(!ZHQ_RE.test(text)&&!ZHQ_ZH.test(text))return null;
     var vi=text.replace(ZH_ALL,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
     var zh=(text.replace(ZHQ_ZH,' ').match(ZH_ALL)||[]).join('');
-    if(!zh||zh.length>12||vi.split(' ').length>8)return null;     /* câu dài → để Lona xử lý bình thường */
+    if(!zh||zh.length>12||vi.split(' ').length>8)return null;     /* câu dài → để Tilo xử lý bình thường */
     return {dir:'zh2vi',phrase:zh};
   }
   if(!VIQ_RE.test(text))return null;
   var p=text.replace(/[?？!！。.,:;]/g,' ').replace(FILL1,' ').replace(FILL2,' ').replace(/\s+/g,' ').trim();
   if(p.length<2||p.length>40)return null;
-  if(!/[^\x00-\x7f]/.test(p))return null;      /* toàn ký tự không dấu (có thể là pinyin hoặc gõ thiếu dấu) → để Lona tự suy luận */
+  if(!/[^\x00-\x7f]/.test(p))return null;      /* toàn ký tự không dấu (có thể là pinyin hoặc gõ thiếu dấu) → để Tilo tự suy luận */
   return {dir:'vi2zh',phrase:p};
 }
 /* Đoạn văn: người dùng gửi nhiều câu → dịch sang ngôn ngữ còn lại + liệt kê từ vựng + thống kê */
@@ -868,7 +868,7 @@ showView('chat');
 window.taOpen=function(q){toggle(true);if(q){cta.value=q;sendChat()}};
 
 /* ======================================================================
-   GIAO DIỆN CÔNG CHÚA cho Lona: nền canvas động (lâu đài, gấu bông, mây, cờ, tim, ánh sao)
+   GIAO DIỆN CÔNG CHÚA cho Tilo: nền canvas động (lâu đài, gấu bông, mây, cờ, tim, ánh sao)
    Chỉ là trang trí: nằm sau nội dung, không bắt chuột, chỉ chạy khi khung chat đang mở.
    ====================================================================== */
 var PRIN_CSS=''

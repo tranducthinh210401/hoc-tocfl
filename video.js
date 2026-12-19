@@ -328,7 +328,7 @@
       var done = v.lines.filter(function (l) { return l[3]; }).length;
       if (done >= total) { c.innerHTML = ''; return; }
       c.innerHTML = translating ? '<span class="vd-note">Đang dịch nghĩa tiếng Việt… ' + Math.round(done * 100 / total) + '%</span>'
-        : '<span class="vd-note">' + (errCode === 'limit' ? 'Hôm nay Lona đã hết lượt dịch. ' : 'Còn ' + (total - done) + ' câu chưa dịch. ') + '</span><button class="vd-btn sm" id="vd-retry">Dịch tiếp</button>';
+        : '<span class="vd-note">' + (errCode === 'limit' ? 'Hôm nay Tilo đã hết lượt dịch. ' : 'Còn ' + (total - done) + ' câu chưa dịch. ') + '</span><button class="vd-btn sm" id="vd-retry">Dịch tiếp</button>';
       var r = $('vd-retry'); if (r) r.onclick = function () { translateAll(v); status(); };
     }
     function paint(i) {
@@ -582,7 +582,7 @@
     var gloss = g && g.gloss ? g.gloss : '';
     p.innerHTML = '<button class="x" aria-label="Đóng">×</button><div class="hw">' + esc(w) + '<button class="vd-btn sm" id="vd-say" aria-label="Nghe">🔊</button></div><div class="py">' + esc(py) + (g && g.tocfl ? ' · ' + esc(g.tocfl) : '') + '</div>' + (g && g.pos ? '<div class="vd-lg" style="justify-content:flex-start;margin:6px 0 0;font-size:13px"><span' + posVars(g.pos) + '><i></i>' + esc(g.pos) + '</span></div>' : '')
       + '<div class="gl" id="vd-gl">' + (gloss ? esc(gloss) : '<i style="opacity:.65">Chưa có trong từ điển của web…</i>') + '</div>'
-      + '<div class="vd-row"><button class="vd-btn sm mw-addbtn" data-han="' + esc(w) + '" data-py="' + esc(py) + '" data-vi="' + esc(gloss) + '" data-pos="' + esc(g && g.pos || '') + '" id="vd-add">＋ Từ của tôi</button>' + (gloss ? '' : '<button class="vd-btn sm" id="vd-ask">✨ Hỏi Lona</button>') + '</div>';
+      + '<div class="vd-row"><button class="vd-btn sm mw-addbtn" data-han="' + esc(w) + '" data-py="' + esc(py) + '" data-vi="' + esc(gloss) + '" data-pos="' + esc(g && g.pos || '') + '" id="vd-add">＋ Từ của tôi</button>' + (gloss ? '' : '<button class="vd-btn sm" id="vd-ask">✨ Hỏi Tilo</button>') + '</div>';
     document.body.appendChild(p);
     p.querySelector('.x').onclick = closePop;
     p.querySelector('#vd-say').onclick = function (e) { try { if (typeof playWord === 'function') playWord(w, e.currentTarget, { silent: true }); } catch (x) {} };
@@ -593,7 +593,7 @@
       tr(w, 'zh2vi').then(function (r) {
         var m = [r.text].concat(r.alts || []).filter(Boolean).slice(0, 3).join('; ');
         p.querySelector('#vd-gl').textContent = m || 'Chưa tra được'; var a = p.querySelector('#vd-add'); if (a) a.dataset.vi = m; ask.remove();
-      }).catch(function () { ask.disabled = false; ask.textContent = '✨ Hỏi Lona'; });
+      }).catch(function () { ask.disabled = false; ask.textContent = '✨ Hỏi Tilo'; });
     };
     try { if (typeof playWord === 'function') playWord(w, p.querySelector('#vd-say'), { silent: true }); } catch (x) {}
   }

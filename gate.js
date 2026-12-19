@@ -1,6 +1,6 @@
 /* Khóa nội dung theo tài khoản Pro — © 2026 Học TOCFL cùng Thịnh & Loan
    Chạy ngay sau data.js: tài khoản Pro thì nạp thêm data-pro.js (từ vựng các bài khóa).
-   Quy tắc: Đương Đại 1/2/3 (A1, A2, B1) chỉ mở 5 bài đầu · Novice 1–2 và Ngữ pháp mở hết · Level 1–5, TOCFL Band A đầy đủ (BA), Luyện phản xạ và Lona cần Pro. */
+   Quy tắc: Đương Đại 1/2/3 (A1, A2, B1) chỉ mở 5 bài đầu · Novice 1–2 và Ngữ pháp mở hết · Level 1–5, TOCFL Band A đầy đủ (BA), Luyện phản xạ và Tilo cần Pro. */
 (function(){
 'use strict';
 var ZALO='0939509695',FREE_LESSONS=5;
@@ -40,7 +40,7 @@ var WHY={
   book:['Cấp độ này dành cho tài khoản Pro','Level 1–5 và TOCFL Band A đầy đủ chỉ mở cho tài khoản Pro. Novice 1, Novice 2 và Ngữ pháp bạn vẫn học miễn phí.'],
   reflex:['Luyện phản xạ dành cho Pro','Luyện phản xạ chỉ mở cho tài khoản Pro. Nâng cấp Pro để luyện dịch câu không giới hạn.'],
   video:['Học qua video dành cho Pro','Học qua video (dán link YouTube thành bài luyện nghe có pinyin, nghĩa Việt, lặp câu) chỉ mở cho tài khoản Pro. Nâng cấp Pro để tạo video không giới hạn.'],
-  lona:['Trò chuyện với Lona dành cho Pro','Lona là cô giáo AI trả lời từ vựng, ngữ pháp và sửa câu cho bạn. Nâng cấp tài khoản Pro để trò chuyện không giới hạn.']
+  lona:['Trò chuyện với Tilo dành cho Pro','Tilo là gia sư AI trả lời từ vựng, ngữ pháp và sửa câu cho bạn. Nâng cấp tài khoản Pro để trò chuyện không giới hạn.']
 };
 var open=null;
 G.upsell=function(kind){
