@@ -14,7 +14,7 @@
   function load() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.videos)) return j; } catch (e) {} return { videos: [], t: 0 }; }
   function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 600); }
-  function loadCfg() { try { return Object.assign({ py: true, vi: true, col: true, loop: false, stop: false, rate: 1, mode: 'shadow', lmode: 'dict', hide: false }, JSON.parse(localStorage.getItem(CFG) || '{}')); } catch (e) { return { py: true, vi: true, col: true, loop: false, stop: false, rate: 1 }; } }
+  function loadCfg() { try { return Object.assign({ py: true, vi: true, col: true, loop: false, stop: false, rate: 1, mode: 'shadow', lmode: 'dict', hide: false, kar: true }, JSON.parse(localStorage.getItem(CFG) || '{}')); } catch (e) { return { py: true, vi: true, col: true, loop: false, stop: false, rate: 1 }; } }
   function saveCfg() { try { localStorage.setItem(CFG, JSON.stringify(cfg)); } catch (e) {} }
   function vids() { return S.videos.filter(function (v) { return !v.x; }).sort(function (a, b) { return (b.u || b.a || 0) - (a.u || a.a || 0); }); }
 
@@ -152,6 +152,7 @@
       '.vd-sub .z{font-size:clamp(24px,3.2vw,34px);line-height:1.2}.vd-sub .v{margin-top:8px;font-size:16px;color:var(--text-secondary,#555)}.vd-sub .z .vd-w i{font-size:.46em}',
       '.vd-ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}',
       '.vd-pp{width:48px;height:48px;border-radius:50%;border:0;background:var(--vd);color:#fff;font-size:18px;cursor:pointer}',
+      '.vd-sub.kar .vd-w{transition:opacity .18s,background-color .18s,transform .18s}.vd-sub.kar .vd-w.kw{opacity:.38}.vd-sub.kar .vd-w.kd{opacity:1}.vd-sub.kar .vd-w.kn{opacity:1;transform:translateY(-1px) scale(1.07);background:linear-gradient(90deg,color-mix(in srgb,var(--vd) 34%,transparent) var(--k,0%),color-mix(in srgb,var(--vd) 9%,transparent) var(--k,0%))}',
       '.vd-w{display:inline-flex;flex-direction:column;align-items:center;margin:0 2px;cursor:pointer;border-radius:8px;padding:1px 3px;vertical-align:bottom}.vd-w:hover{background:color-mix(in srgb,var(--vd) 14%,transparent)}',
       '.vd-w.col b,.vd-w.col i{color:var(--pcl)}:root[data-theme="dark"] .vd-w.col b,:root[data-theme="dark"] .vd-w.col i{color:var(--pcd)}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .vd-w.col b,:root:not([data-theme="light"]) .vd-w.col i{color:var(--pcd)}}',
       '.vd-lg{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin-top:10px;font-size:12px}.vd-lg span{display:inline-flex;align-items:center;gap:5px;color:var(--text-secondary,#6e6e73)}.vd-lg i{width:10px;height:10px;border-radius:50%;background:var(--pc)}',
@@ -407,7 +408,7 @@
 
   function drawSide() {
     var R = $('vd-right'); if (!R) return; R.className = 'vd-card vd-side';
-    R.innerHTML = '<div class="vd-sh"><span class="cnt">' + lesson.lines.length + ' câu</span><button class="vd-btn sm" id="vd-tpy">Pinyin</button><button class="vd-btn sm" id="vd-tcol">Màu</button><button class="vd-btn sm" id="vd-tvi">Dịch</button></div>'
+    R.innerHTML = '<div class="vd-sh"><span class="cnt">' + lesson.lines.length + ' câu</span><button class="vd-btn sm" id="vd-tpy">Pinyin</button><button class="vd-btn sm" id="vd-tcol">Màu</button><button class="vd-btn sm" id="vd-tkar" title="Chữ sáng dần theo lời nói như karaoke">Karaoke</button><button class="vd-btn sm" id="vd-tvi">Dịch</button></div>'
       + '<input class="vd-search" id="vd-q" placeholder="Tìm câu trong phụ đề…" autocomplete="off"><div class="vd-list" id="vd-list"></div>';
     renderList(); bindSide(); syncToggles(); showSub(cur < 0 ? 0 : cur, true); markCur();
   }
@@ -424,7 +425,7 @@
   function fmt(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
 
   function syncToggles() {
-    if ($('vd-tcol')) { $('vd-tcol').classList.toggle('on', cfg.col); $('vd-tpy').classList.toggle('on', cfg.py); $('vd-tvi').classList.toggle('on', cfg.vi); } legend();
+    if ($('vd-tcol')) { $('vd-tcol').classList.toggle('on', cfg.col); $('vd-tpy').classList.toggle('on', cfg.py); $('vd-tvi').classList.toggle('on', cfg.vi); if ($('vd-tkar')) $('vd-tkar').classList.toggle('on', cfg.kar); } legend();
     $('vd-loop').classList.toggle('on', cfg.loop); $('vd-stop').classList.toggle('on', cfg.stop);
     root.querySelectorAll('.vd-rate').forEach(function (b) { b.classList.toggle('on', +b.dataset.r === cfg.rate); });
   }
@@ -435,6 +436,7 @@
       var ln = e.target.closest('.vd-ln'); if (ln) seekTo(+ln.dataset.i, true);
     };
     $('vd-q').oninput = renderList;
+    if ($('vd-tkar')) $('vd-tkar').onclick = function () { cfg.kar = !cfg.kar; saveCfg(); syncToggles(); kLast = ''; if (!cfg.kar) karClear(); };
     $('vd-tcol').onclick = function () { cfg.col = !cfg.col; saveCfg(); syncToggles(); renderList(); showSub(cur < 0 ? 0 : cur, true); };
     $('vd-tpy').onclick = function () { cfg.py = !cfg.py; saveCfg(); syncToggles(); renderList(); showSub(cur < 0 ? 0 : cur, true); };
     $('vd-tvi').onclick = function () { cfg.vi = !cfg.vi; saveCfg(); syncToggles(); renderList(); showSub(cur < 0 ? 0 : cur, true); };
@@ -520,12 +522,42 @@
     while (lo <= hi) { var m = (lo + hi) >> 1; if (L[m][0] <= t + 0.05) { ans = m; lo = m + 1; } else hi = m - 1; }
     return ans;
   }
+  /* ---------- Karaoke: chữ sáng dần theo lời nói ---------- */
+  var syncT = 0, syncAt = 0, syncPlay = false, syncRate = 1, kRaf = 0, kLast = '';
+  function karClear() {
+    var sub = $('vd-sub'); if (!sub) return;
+    sub.classList.remove('kar');
+    sub.querySelectorAll('.vd-w.kw,.vd-w.kd,.vd-w.kn').forEach(function (e) { e.classList.remove('kw', 'kd', 'kn'); e.style.removeProperty('--k'); });
+  }
+  function karFrame() {
+    kRaf = requestAnimationFrame(karFrame);
+    if (!lesson || document.hidden) return;
+    var sub = $('vd-sub'); if (!sub) return;
+    var l = cur >= 0 && lesson.lines[cur];
+    if (!cfg.kar || !syncPlay || !l || mode() !== 'shadow') { if (kLast !== 'off') { karClear(); kLast = 'off'; } return; }
+    var t = syncT + (performance.now() - syncAt) / 1000 * syncRate, d = Math.max(.3, l[1] - l[0]), p = (t - l[0]) / d;
+    if (p < 0) p = 0; if (p > 1) p = 1;
+    var ws = sub.querySelectorAll('.z .vd-w'); if (!ws.length) return;
+    var tot = 0, i, n = [];
+    for (i = 0; i < ws.length; i++) { n[i] = Math.max(1, (ws[i].dataset.w || '').length); tot += n[i]; }
+    sub.classList.add('kar');
+    var acc = 0, key = cur + ':';
+    for (i = 0; i < ws.length; i++) {
+      var a = acc / tot, b = (acc + n[i]) / tot, st, k = 0; acc += n[i];
+      if (p >= b) st = 'kd'; else if (p <= a) st = 'kw'; else { st = 'kn'; k = Math.round((p - a) / (b - a) * 100); }
+      key += st + (st === 'kn' ? k : '') + ',';
+      if (st === 'kn') ws[i].style.setProperty('--k', k + '%'); else ws[i].style.removeProperty('--k');
+      if (!ws[i].classList.contains(st)) { ws[i].classList.remove('kw', 'kd', 'kn'); ws[i].classList.add(st); }
+    }
+    kLast = key;
+  }
   function startPoll() {
-    clearInterval(poll);
+    clearInterval(poll); cancelAnimationFrame(kRaf); kRaf = requestAnimationFrame(karFrame);
     poll = setInterval(function () {
       if (!player || !player.getCurrentTime || !lesson) return;
       var t; try { t = player.getCurrentTime(); } catch (e) { return; }
       var playing = false; try { playing = player.getPlayerState() === 1; } catch (e) {}
+      syncT = t; syncAt = performance.now(); syncPlay = playing; try { syncRate = player.getPlaybackRate() || 1; } catch (e) { syncRate = 1; }
       var i = indexAt(t), sh = mode() === 'shadow';
       if (pEnd > 0 && playing && t >= pEnd - 0.05) { try { player.pauseVideo(); } catch (e) {} stopLine(); }
       if (sh && cfg.loop && lockIdx >= 0 && playing) {
