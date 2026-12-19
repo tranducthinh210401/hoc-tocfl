@@ -899,6 +899,8 @@ var PRIN_CSS=''
 +'@keyframes ta-crown{0%,100%{transform:translateX(-50%) rotate(-9deg)}50%{transform:translateX(-50%) translateY(-2px) rotate(-5deg)}}'
 +'.ta-fab .ta-spk{position:absolute;width:12px;height:12px;pointer-events:none;color:#ffd24a;animation:ta-tw 2.2s ease-in-out infinite}.ta-fab .ta-spk svg{display:block;width:100%;height:100%}'
 +'.ta-fab .ta-spk.s1{left:-9px;top:6px}.ta-fab .ta-spk.s2{right:-8px;top:-2px;animation-delay:.7s;color:#ff8cc6}.ta-fab .ta-spk.s3{left:-4px;bottom:-4px;animation-delay:1.4s;color:#c9a7ff}'
++'html body .ta-fab .ta-lbl{animation:ta-lbl 14s ease-in-out infinite;transform-origin:100% 100%}'
++'@keyframes ta-lbl{0%{opacity:0;transform:translateY(8px) scale(.85)}4%,34%{opacity:1;transform:none}40%,100%{opacity:0;transform:translateY(8px) scale(.85)}}'
 +'@keyframes ta-tw{0%,100%{opacity:.15;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(30deg)}}';
 (function(){
   var css2=PRIN_CSS.split('§').join('html body .ta-panel.ta-panel.ta-panel');
