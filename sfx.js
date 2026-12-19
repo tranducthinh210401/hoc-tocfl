@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var KEY = 'sfx_off', ctx = null, master = null;
-  function isOff() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function isOff() { return false; } /* âm thanh luôn bật, không có nút tắt */
   function getCtx() {
     if (isOff()) return null;
     try {
@@ -71,29 +71,9 @@
         [392, 523.25, 659.25].forEach(function (f, i) { tone(c, f, t + i * .16, i === 2 ? .7 : .22, 'sine', .26); });
       }
     },
-    enabled: function () { return !isOff(); },
-    set: function (on) { try { localStorage.setItem(KEY, on ? '0' : '1'); } catch (e) {} paintBtn(); if (on) { var c = getCtx(); if (c) SFX.ok(); } },
-    toggle: function () { SFX.set(isOff()); }
+    enabled: function () { return true; }
   };
   window.AnsSFX = SFX;
-
-  /* ---- nút bật/tắt âm ---- */
-  var btn = null;
-  function paintBtn() {
-    if (!btn) return; var off = isOff();
-    btn.textContent = off ? '🔇' : '🔊'; btn.title = off ? 'Âm thanh đúng/sai: đang tắt' : 'Âm thanh đúng/sai: đang bật';
-    btn.setAttribute('aria-pressed', off ? 'false' : 'true'); btn.setAttribute('aria-label', btn.title);
-  }
-  function mkBtn() {
-    var st = document.createElement('style');
-    st.textContent = '.sfx-btn{appearance:none;border:0;cursor:pointer;display:block;width:34px;height:28px;margin:8px auto 0;border-radius:99px;font-size:15px;line-height:28px;padding:0;background:var(--surface,#fff);box-shadow:0 0 0 1.5px var(--border,rgba(0,0,0,.12)),0 2px 6px rgba(0,0,0,.08)}.sfx-btn:hover{transform:scale(1.08)}.sfx-btn.fl{position:fixed;left:10px;bottom:10px;z-index:90;margin:0}';
-    document.head.appendChild(st);
-    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sfx-btn';
-    btn.addEventListener('click', function () { SFX.toggle(); });
-    var sw = document.querySelector('.theme-sw');
-    if (sw && sw.parentNode) sw.insertAdjacentElement('afterend', btn); else { btn.classList.add('fl'); document.body.appendChild(btn); }
-    paintBtn();
-  }
 
   /* ---- gắn tự động vào thanh Đúng/Sai và màn tổng kết ---- */
   function watchInfo(el) {
@@ -113,7 +93,6 @@
     }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
   }
   function init() {
-    mkBtn();
     document.querySelectorAll('.mt-info').forEach(watchInfo);
     ['ls', 'ty', 'rx', 'mt', 'qg', 'sp'].forEach(function (p) { watchEnd(document.getElementById(p + '-end'), '#' + p + '-pct'); });
     var ex = document.getElementById('ex-scrResult');
