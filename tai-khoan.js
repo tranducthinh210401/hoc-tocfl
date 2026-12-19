@@ -9,7 +9,7 @@ var FB='https://www.gstatic.com/firebasejs/10.14.1/';
 var ZALO='0939509695';
 
 /* Các khóa localStorage được đồng bộ */
-function synced(k){return /^(tv_flashcard_v1|tv_talk_v1|tv_dict_v1|td_fav_v1|td_hist_v1|wrCfg|ta_chat|ta_hist|hg-hide3|hg-mus|acc_study|acc_state|acc_srs|acc_hoc|acc_mywords|acc_videos|hoctocfl-theme|[a-z]{2}-best)$/.test(k)}
+function synced(k){return /^(tv_flashcard_v1|tv_talk_v1|tv_dict_v1|td_fav_v1|td_hist_v1|wrCfg|ta_chat|ta_hist|hg-hide3|hg-mus|acc_study|acc_state|acc_srs|acc_hoc|acc_mywords|acc_videos|hoctocfl-theme|hoctocfl-hanfont|vdCfg|[a-z]{2}-best)$/.test(k)}
 var BEST=/-best$/;
 var TKEY='tk_t';             /* mốc thời gian sửa cục bộ từng khóa */
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -73,7 +73,7 @@ function syncPro(isPro){
   location.reload();return true;
 }
 window.ACC_API={login:function(){login()},info:function(){if(user)showInfo()},loggedIn:function(){return !!user}};
-async function pull(){
+async function pull(force){
   if(!user||!db)return;
   var ref=api.doc(db,'users',user.uid),snap=await api.getDoc(ref);
   act=(snap.exists()&&snap.data().activated)||null;
@@ -96,7 +96,7 @@ async function pull(){
   lastSync=Date.now();lastPushed=JSON.stringify(localSnapshot());
   if(changedLocal){
     var tag='tk_reload_'+user.uid;
-    try{ if(!sessionStorage.getItem(tag)){sessionStorage.setItem(tag,'1');location.reload();return} }catch(e){}
+    try{ if(force||!sessionStorage.getItem(tag)){sessionStorage.setItem(tag,'1');location.reload();return} }catch(e){}
   }
   render();
 }
@@ -111,12 +111,25 @@ async function push(){
   try{
     var ref=api.doc(db,'users',user.uid),items=localSnapshot(),sig=JSON.stringify(items);
     if(sig===lastPushed){lastSync=Date.now();return}
-    await api.setDoc(ref,{items:items,updated:Date.now(),email:user.email||''},{merge:true});
+    /* gộp với bản trên máy chủ trước khi ghi: một tab/thiết bị cũ không được xóa tiến độ mới hơn của thiết bị khác */
+    var snap=await api.getDoc(ref),remote=snap.exists()?(snap.data().items||{}):{},out={};
+    Object.keys(items).forEach(function(k){
+      var l=items[k],r=remote[k];
+      if(!r){out[k]=l;return}
+      out[k]={v:pick(k,l,r),t:Math.max(l.t||0,r.t||0)||Date.now()};
+    });
+    await api.setDoc(ref,{items:out,updated:Date.now(),email:user.email||''},{merge:true});
     lastPushed=sig;lastSync=Date.now();
   }catch(e){}
 }
 window.addEventListener('pagehide',function(){if(pushTimer){clearTimeout(pushTimer);pushTimer=0;push()}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&pushTimer){clearTimeout(pushTimer);pushTimer=0;push()}});
+/* quay lại sau một lúc: kéo tiến độ mới từ thiết bị khác (chỉ khi máy này không còn thay đổi chưa đẩy lên) */
+var hiddenAt=0;
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}
+  if(user&&hiddenAt&&Date.now()-hiddenAt>300000&&!pushTimer){hiddenAt=0;pull(true).catch(function(){})}
+});
 
 /* ---------- Giao diện ---------- */
 var css='\
