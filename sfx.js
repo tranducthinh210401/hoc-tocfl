@@ -71,6 +71,15 @@
         [392, 523.25, 659.25].forEach(function (f, i) { tone(c, f, t + i * .16, i === 2 ? .7 : .22, 'sine', .26); });
       }
     },
+    /* âm thanh giao diện (nhẹ, ngắn) */
+    tap: function () { var c = getCtx(); if (!c || !guard(45)) return; var t = c.currentTime + .005; tone(c, 880, t, .07, 'sine', .11, 660); tone(c, 1760, t, .05, 'sine', .03); },
+    pop: function () { var c = getCtx(); if (!c || !guard(60)) return; var t = c.currentTime + .005; tone(c, 420, t, .12, 'sine', .2, 900); tone(c, 1200, t + .05, .1, 'triangle', .06); },
+    tab: function () { var c = getCtx(); if (!c || !guard(80)) return; var t = c.currentTime + .005; tone(c, 523.25, t, .1, 'triangle', .12); tone(c, 784, t + .06, .16, 'sine', .13); noise(c, t, .12, .02, 6500); },
+    flip: function () { var c = getCtx(); if (!c || !guard(120)) return; var t = c.currentTime + .005; noise(c, t, .16, .06, 1800); tone(c, 300, t, .14, 'triangle', .1, 620); tone(c, 1400, t + .1, .1, 'sine', .05); },
+    open: function () { var c = getCtx(); if (!c || !guard(150)) return; var t = c.currentTime + .005; [523.25, 659.25, 880, 1318.5].forEach(function (f, i) { tone(c, f, t + i * .06, .3, 'sine', .1); }); noise(c, t, .3, .03, 7000); },
+    close: function () { var c = getCtx(); if (!c || !guard(150)) return; var t = c.currentTime + .005; tone(c, 784, t, .1, 'sine', .1, 523); tone(c, 523.25, t + .07, .16, 'sine', .09); },
+    toggle: function () { var c = getCtx(); if (!c || !guard(80)) return; var t = c.currentTime + .005; tone(c, 660, t, .06, 'square', .05); tone(c, 990, t + .05, .09, 'sine', .1); },
+    sparkle: function () { var c = getCtx(); if (!c || !guard(200)) return; var t = c.currentTime + .005; [1568, 1976, 2349, 2637].forEach(function (f, i) { tone(c, f, t + i * .05, .18, 'sine', .05); }); },
     enabled: function () { return true; }
   };
   window.AnsSFX = SFX;
