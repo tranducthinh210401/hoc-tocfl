@@ -47,6 +47,19 @@ G.upsell=function(kind){
   if(open)return;
   var t=WHY[kind]||WHY.lesson,api=window.ACC_API,ov=document.createElement('div');ov.className='gt-ov';open=ov;
   var main=api?(api.loggedIn()?'<button type="button" class="gt-p" data-g="code">Nhập mã kích hoạt Pro</button>':'<button type="button" class="gt-p" data-g="login">Đăng nhập để kích hoạt Pro</button>'):'';
+  var R=window.Royal;
+  if(R){
+    ov=null;
+    var rb=api?(api.loggedIn()?'<button type="button" class="ry-btn gold" data-g="code">🎟 Nhập mã kích hoạt Pro</button>':'<button type="button" class="ry-btn gold" data-g="login">👑 Đăng nhập để kích hoạt Pro</button>'):'';
+    var Rd=R.open({kind:'pro',cardClass:'ry-upsell',medal:'<div class="ry-medal ic"><div>'+R.crown.replace('class="ry-crown"','class="ry-crown" style="display:none"')+'🔒</div></div>',
+      html:'<span class="ry-pill pro">👑 Dành cho Pro</span><h3 class="ry-h">'+t[0]+'</h3><p class="ry-sub">'+t[1]+'</p>'+rb
+        +'<a class="ry-btn royal" href="https://zalo.me/'+ZALO+'" target="_blank" rel="noopener">💬 Nhắn Zalo Admin để lấy mã · '+ZALO+'</a><button type="button" class="ry-btn ghost" data-g="x">Để sau</button>',
+      onClose:function(){open=null}});
+    open=Rd.el;
+    Rd.el.addEventListener('click',function(e){var g=e.target.getAttribute&&e.target.getAttribute('data-g');
+      if(g==='x'){Rd.close();return}if(g==='login'){Rd.close();api.login()}if(g==='code'){Rd.close();api.info()}});
+    return;
+  }
   ov.innerHTML='<div class="gt-box"><div class="gt-ic">🔒</div><h3>'+t[0]+'</h3><p>'+t[1]+'</p>'+main
     +'<a class="gt-b" href="https://zalo.me/'+ZALO+'" target="_blank" rel="noopener">Nhắn Zalo Admin để lấy mã · '+ZALO+'</a><button type="button" class="gt-c" data-g="x">Để sau</button></div>';
   document.body.appendChild(ov);

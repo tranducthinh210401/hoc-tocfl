@@ -72,7 +72,7 @@ function syncPro(isPro){
   try{ if(sessionStorage.getItem(tag)===String(isPro))return false; sessionStorage.setItem(tag,String(isPro)); }catch(e){}
   location.reload();return true;
 }
-window.ACC_API={login:function(){login()},info:function(){if(user)showInfo()},loggedIn:function(){return !!user}};
+window.ACC_API={login:function(){showLogin()},info:function(){if(user)showInfo()},loggedIn:function(){return !!user}};
 async function pull(force){
   if(!user||!db)return;
   var ref=api.doc(db,'users',user.uid),snap=await api.getDoc(ref);
@@ -187,12 +187,12 @@ function avatar(){
 function render(){
   if(!user){
     wrap.innerHTML='<button class="acc-btn" type="button">'+GICON+'<span class="acc-t">Đăng nhập</span></button>';
-    wrap.firstChild.onclick=login;return;
+    wrap.firstChild.onclick=showLogin;return;
   }
   wrap.innerHTML='<button class="acc-btn in" type="button" aria-haspopup="true">'+avatar()+'<span class="acc-hi"><small>Chào mừng,</small><b>'+esc(displayName())+'</b></span><span class="acc-caret">▼</span></button>'
-   +'<div class="acc-menu" role="menu"><div class="acc-mh">Chào mừng, <b>'+esc(displayName())+'</b></div><button type="button" data-a="info">Thông tin tài khoản</button><button type="button" data-a="prog">Bảng tiến độ</button>'
-   +'<a href="https://zalo.me/'+ZALO+'" target="_blank" rel="noopener">Liên hệ Zalo hỗ trợ</a>'
-   +'<button type="button" class="out" data-a="out">Đăng xuất</button></div>';
+   +'<div class="acc-menu" role="menu"><div class="acc-mh">Chào mừng, <b>'+esc(displayName())+'</b></div><button type="button" data-a="info"><span class="mi">👤</span>Thông tin tài khoản</button><button type="button" data-a="prog"><span class="mi">📊</span>Bảng tiến độ</button>'
+   +'<a href="https://zalo.me/'+ZALO+'" target="_blank" rel="noopener"><span class="mi">💬</span>Liên hệ Zalo hỗ trợ</a>'
+   +'<button type="button" class="out" data-a="out"><span class="mi">🚪</span>Đăng xuất</button></div>';
   var btn=wrap.firstChild,menu=wrap.querySelector('.acc-menu');
   btn.onclick=function(e){e.stopPropagation();menu.classList.toggle('open')};
   menu.onclick=function(e){
@@ -211,7 +211,12 @@ var _r=render;render=function(){_r();fit()};
 window.addEventListener('resize',fit);
 document.addEventListener('click',function(e){var m=wrap.querySelector('.acc-menu');if(m&&!wrap.contains(e.target))m.classList.remove('open')});
 
-function modal(html){
+function modal(html,kind,medal){
+  if(window.Royal){
+    var R=window.Royal.open({kind:kind||'acct',html:html,medal:medal||'',bodyClass:'acc-body'});
+    var xb=R.card.querySelector('.ry-x');if(xb)xb.classList.add('acc-x');
+    return {el:R.el,close:R.close};
+  }
   var ov=document.createElement('div');ov.className='acc-ov';
   ov.innerHTML='<div class="acc-box"><button class="acc-x" type="button" aria-label="Đóng">×</button>'+html+'</div>';
   document.body.appendChild(ov);
@@ -220,19 +225,38 @@ function modal(html){
   return {el:ov,close:close};
 }
 function fmtTime(t){return t?new Date(t).toLocaleString('vi-VN'):'Chưa đồng bộ'}
+function showLogin(){
+  if(!window.Royal){login();return}
+  var G=window.Royal.open({kind:'login',medal:'<div class="ry-medal ic"><div>'+window.Royal.crown.replace('class="ry-crown"','class="ry-crown" style="display:none"')+'🏰</div></div>',
+    html:'<h3 class="ry-h">Chào mừng đến <em>Học TOCFL cùng Tilo</em></h3><p class="ry-sub">Đăng nhập để lưu tiến độ học và dùng tiếp trên mọi thiết bị.</p>'
+    +'<ul class="ry-list"><li><i>✓</i><div><b>Tiến độ đồng bộ</b><span>Học trên điện thoại, mở máy tính vẫn còn nguyên.</span></div></li>'
+    +'<li><i>✓</i><div><b>Lịch ôn tập ngắt quãng</b><span>Từ làm sai hoặc quên tự vào lịch ôn của bạn.</span></div></li>'
+    +'<li><i>✓</i><div><b>Từ của tôi và từ điển đã lưu</b><span>Danh sách từ riêng được giữ theo tài khoản.</span></div></li>'
+    +'<li><i>✓</i><div><b>Mở khóa Pro bằng mã kích hoạt</b><span>Nhập mã một lần, dùng được trên mọi thiết bị.</span></div></li></ul>'
+    +'<button type="button" class="ry-btn google" data-a="go">'+GICON+'Tiếp tục với Google</button><button type="button" class="ry-btn ghost" data-a="x">Để sau</button>'
+    +'<p class="ry-note">Chỉ dùng tên, email và ảnh đại diện từ tài khoản Google của bạn để tạo tài khoản.</p>'});
+  G.el.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='x')G.close();if(a.dataset.a==='go'){G.close();login()}});
+}
+function perkList(lock){
+  var ic=lock?'<i class="lock">🔒</i>':'<i>✓</i>';
+  return '<ul class="ry-list">'+[['Toàn bộ bài học và Level 1–5','Cả TOCFL Band A đầy đủ'],['Học qua video','Dán link YouTube thành bài luyện nghe'],['Luyện phản xạ','Luyện dịch câu theo giáo trình'],['Trò chuyện với Tilo','Gia sư AI cho từ vựng và ngữ pháp']]
+    .map(function(x){return '<li>'+ic+'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></li>'}).join('')+'</ul>';
+}
 function showInfo(){
-  var actHtml=act&&act.code
-    ?'<div class="acc-row"><span>Trạng thái</span><span style="color:#1a9d4a;font-weight:700">✓ Tài khoản Pro</span></div><div class="acc-row"><span>Mã kích hoạt</span><span>'+esc(act.code)+'</span></div>'
-    :'<div class="acc-row"><span>Trạng thái</span><span>Dùng thử (chưa Pro)</span></div>'
-     +'<div class="acc-code"><input type="text" id="acc-code" placeholder="Nhập mã kích hoạt" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" data-a="act">Kích hoạt</button></div>'
-     +'<p class="acc-msg" id="acc-msg"></p>';
-  var m=modal('<h3>Thông tin tài khoản</h3><div class="acc-prof">'+avatar()+'<div><b>'+esc(displayName())+'</b><span>'+esc(user.email||'')+'</span></div></div>'
-   +'<div class="acc-row"><span>Tên tài khoản</span><span>'+esc(displayName())+'</span></div>'
-   +'<div class="acc-row"><span>Đăng nhập bằng</span><span>Google</span></div>'
-   +'<div class="acc-row"><span>Đồng bộ gần nhất</span><span>'+esc(fmtTime(lastSync))+'</span></div>'
+  var pro=isPro();
+  var actHtml=pro
+    ?'<div class="ry-ticket" style="border-style:solid"><label>👑 Tài khoản Pro đang hoạt động</label><div class="acc-row" style="border:0;padding:4px 0 0"><span>Mã kích hoạt</span><span>'+esc(act&&act.code||'')+'</span></div></div>'+perkList(false).replace('<ul class="ry-list">','<ul class="ry-list" style="margin-top:14px">')
+    :'<div class="ry-sep">Mở khóa Pro</div>'+perkList(true).replace('<ul class="ry-list">','<ul class="ry-list" style="margin-top:10px">')
+     +'<div class="ry-ticket"><label>🎟 Nhập mã kích hoạt</label><div class="acc-code"><input type="text" id="acc-code" placeholder="VD: TILO-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" data-a="act">Kích hoạt</button></div>'
+     +'<p class="acc-msg" id="acc-msg"></p></div>';
+  var medal='<div class="ry-medal">'+(user.photoURL?'<img referrerpolicy="no-referrer" src="'+esc(user.photoURL)+'" alt="">':'<div>'+esc(displayName().charAt(0).toUpperCase())+'</div>')+(pro?window.Royal&&window.Royal.crown||'':'')+'</div>';
+  var m=modal('<div style="text-align:center"><h3 class="ry-h" style="display:block">'+esc(displayName())+'</h3><div class="ry-sub" style="margin-bottom:6px">'+esc(user.email||'')+'</div>'
+   +'<span class="ry-pill '+(pro?'pro':'free')+'">'+(pro?'👑 Tài khoản Pro':'✨ Dùng thử')+'</span></div>'
+   +'<div class="ry-stat"><div>Đăng nhập bằng<b>Google</b></div><div>Đồng bộ gần nhất<b>'+esc(fmtTime(lastSync))+'</b></div></div>'
    +actHtml
    +'<div class="acc-act"><button type="button" data-a="sync">🔄 Đồng bộ ngay</button><button type="button" class="danger" data-a="del">🗑 Xóa tài khoản và dữ liệu</button></div>'
-   +'<p class="acc-note">Cần mã kích hoạt? Nhắn Zalo Admin: <a href="https://zalo.me/'+ZALO+'" target="_blank" rel="noopener">'+ZALO+'</a>.<br>Tiến độ học được lưu theo tài khoản để dùng trên nhiều thiết bị. Chỉ bạn đọc được dữ liệu này.</p>');
+   +'<p class="acc-note">Cần mã kích hoạt? Nhắn Zalo Admin: <a href="https://zalo.me/'+ZALO+'" target="_blank" rel="noopener">'+ZALO+'</a>.<br>Tiến độ học được lưu theo tài khoản để dùng trên nhiều thiết bị. Chỉ bạn đọc được dữ liệu này.</p>','acct',medal);
   m.el.onclick=async function(e){
     if(e.target===m.el||e.target.classList.contains('acc-x')){m.close();return}
     var a=e.target.getAttribute&&e.target.getAttribute('data-a');
