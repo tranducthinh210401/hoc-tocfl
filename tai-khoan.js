@@ -73,6 +73,16 @@ function syncPro(isPro){
   location.reload();return true;
 }
 window.ACC_API={login:function(){showLogin()},info:function(){if(user)showInfo()},loggedIn:function(){return !!user}};
+var userActive=false;
+['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,function(){userActive=true},{once:true,capture:true,passive:true})});
+function updateBanner(){
+  if(document.getElementById('acc-upd'))return;
+  var d=document.createElement('div');d.id='acc-upd';
+  d.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9700;display:flex;gap:10px;align-items:center;padding:10px 12px 10px 16px;border-radius:999px;background:var(--surface,#fff);color:var(--text,#222);border:1px solid var(--border-soft,#ddd);box-shadow:0 8px 28px rgba(0,0,0,.22);font:600 13.5px system-ui,sans-serif;max-width:calc(100vw - 24px)';
+  d.innerHTML='<span>Có tiến độ mới từ thiết bị khác</span><button type="button" style="border:0;border-radius:999px;padding:7px 14px;font:700 13px system-ui;background:linear-gradient(135deg,#f2b84b,#e8930c);color:#3a2500;cursor:pointer">Tải lại</button><button type="button" aria-label="Đóng" style="border:0;background:none;font-size:18px;color:inherit;opacity:.6;cursor:pointer">×</button>';
+  d.children[1].onclick=function(){location.reload()};d.children[2].onclick=function(){d.remove()};
+  document.body.appendChild(d);
+}
 async function pull(force){
   if(!user||!db)return;
   var ref=api.doc(db,'users',user.uid),snap=await api.getDoc(ref);
@@ -95,8 +105,10 @@ async function pull(force){
   await api.setDoc(ref,{items:out,updated:Date.now(),email:user.email||''},{merge:true});
   lastSync=Date.now();lastPushed=JSON.stringify(localSnapshot());
   if(changedLocal){
-    var tag='tk_reload_'+user.uid;
-    try{ if(force||!sessionStorage.getItem(tag)){sessionStorage.setItem(tag,'1');location.reload();return} }catch(e){}
+    /* Không tự tải lại trang khi bạn đang dùng web (gây giật/mất bài đang làm): chỉ tải lại một lần lúc vừa mở và chưa thao tác; còn lại hiện nút mời tải lại */
+    var tag='tk_reload_'+user.uid,fresh=false;
+    try{ fresh=!userActive&&!sessionStorage.getItem(tag); if(fresh){sessionStorage.setItem(tag,'1');location.reload();return} }catch(e){}
+    updateBanner();
   }
   render();
 }
