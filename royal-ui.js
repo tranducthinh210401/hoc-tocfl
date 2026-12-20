@@ -66,7 +66,7 @@
 .acc-menu button,.acc-menu a{display:flex!important;align-items:center;gap:12px}.acc-menu .mi{width:26px;text-align:center;font-size:16px}\
 .acc-btn{box-shadow:0 0 0 1.5px rgba(222,170,60,.4),0 6px 16px -8px rgba(60,80,200,.5)!important;transition:box-shadow .2s,transform .2s}\
 .acc-btn:hover{transform:translateY(-1px);box-shadow:0 0 0 1.5px rgba(222,170,60,.85),0 10px 22px -8px rgba(60,80,200,.6)!important}\
-.acc-avw.pro .acc-av{box-shadow:0 0 0 2px #f3b02b}';
+';
   var st=document.createElement('style');st.id='royal-ui-css';st.textContent=css;(document.head||document.documentElement).appendChild(st);
 
   /* ---------- banner canvas ---------- */

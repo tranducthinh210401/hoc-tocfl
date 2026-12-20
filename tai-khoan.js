@@ -138,7 +138,13 @@ var css='\
 .acc-btn:hover{box-shadow:0 4px 14px rgba(0,0,0,.16)}\
 .acc-btn.in{padding:4px 12px 4px 4px}\
 .acc-btn .acc-g{width:22px;height:22px;flex:none}\
-.acc-avw{position:relative;display:inline-flex;flex:none}.acc-crown{position:absolute;left:50%;top:-11px;transform:translateX(-50%) rotate(-8deg);font-style:normal;font-size:16px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));pointer-events:none}.acc-prof .acc-crown{top:-14px;font-size:22px}.acc-avw.pro .acc-av{box-shadow:0 0 0 2px #f5b301}\
+.acc-avw{position:relative;display:inline-flex;flex:none}\
+.acc-pro{position:relative;display:inline-flex;align-items:center;gap:3px;flex:none;overflow:hidden;font-style:normal;font-weight:900;font-size:12px;line-height:1;letter-spacing:.09em;padding:5px 9px 5px 8px;border-radius:999px;color:#5a3500;background:linear-gradient(135deg,#ffe58f,#f6b02a 55%,#ea8f12);box-shadow:0 3px 10px -3px rgba(230,140,20,.8),inset 0 1px 0 rgba(255,255,255,.7);animation:accProBob 2.4s ease-in-out infinite}\
+.acc-pro::before{content:"✦";font-size:10px;animation:accProSpin 3s linear infinite}\
+.acc-pro::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:accProSweep 2.8s ease-in-out infinite}\
+@keyframes accProBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.06)}}\
+@keyframes accProSweep{0%,55%{left:-70%}100%{left:140%}}\
+@keyframes accProSpin{to{transform:rotate(360deg)}}\
 .acc-av{width:30px;height:30px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#0071e3,#4f46e5);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none;overflow:hidden}\
 .acc-hi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acc-hi small{font-weight:500;font-size:13px;color:var(--text-secondary,#6e6e73);margin-right:4px}\
 .acc-caret{font-size:10px;color:var(--text-tertiary,#86868b);flex:none}\
@@ -182,14 +188,14 @@ function isPro(){return !!((act&&act.code)||(window.ACC_GATE&&window.ACC_GATE.pr
 function avatar(){
   var inner=(user&&user.photoURL)?'<img class="acc-av" referrerpolicy="no-referrer" src="'+esc(user.photoURL)+'" alt="">'
     :'<span class="acc-av">'+esc(displayName().charAt(0).toUpperCase())+'</span>';
-  return '<span class="acc-avw'+(isPro()?' pro':'')+'">'+inner+(isPro()?'<i class="acc-crown" title="Tài khoản Pro">👑</i>':'')+'</span>';
+  return '<span class="acc-avw">'+inner+'</span>';
 }
 function render(){
   if(!user){
     wrap.innerHTML='<button class="acc-btn" type="button">'+GICON+'<span class="acc-t">Đăng nhập</span></button>';
     wrap.firstChild.onclick=showLogin;return;
   }
-  wrap.innerHTML='<button class="acc-btn in" type="button" aria-haspopup="true">'+avatar()+'<span class="acc-hi"><small>Chào mừng,</small><b>'+esc(displayName())+'</b></span><span class="acc-caret">▼</span></button>'
+  wrap.innerHTML='<button class="acc-btn in" type="button" aria-haspopup="true">'+avatar()+'<span class="acc-hi"><small>Chào mừng,</small><b>'+esc(displayName())+'</b></span>'+(isPro()?'<i class="acc-pro" title="Tài khoản Pro">PRO</i>':'')+'<span class="acc-caret">▼</span></button>'
    +'<div class="acc-menu" role="menu"><div class="acc-mh">Chào mừng, <b>'+esc(displayName())+'</b></div><button type="button" data-a="info"><span class="mi">👤</span>Thông tin tài khoản</button><button type="button" data-a="prog"><span class="mi">📊</span>Bảng tiến độ</button>'
    +'<a href="https://zalo.me/'+ZALO+'" target="_blank" rel="noopener"><span class="mi">💬</span>Liên hệ Zalo hỗ trợ</a>'
    +'<button type="button" class="out" data-a="out"><span class="mi">🚪</span>Đăng xuất</button></div>';
@@ -246,13 +252,13 @@ function perkList(lock){
 function showInfo(){
   var pro=isPro();
   var actHtml=pro
-    ?'<div class="ry-ticket" style="border-style:solid"><label>👑 Tài khoản Pro đang hoạt động</label><div class="acc-row" style="border:0;padding:4px 0 0"><span>Mã kích hoạt</span><span>'+esc(act&&act.code||'')+'</span></div></div>'+perkList(false).replace('<ul class="ry-list">','<ul class="ry-list" style="margin-top:14px">')
+    ?'<div class="ry-ticket" style="border-style:solid"><label>✨ Tài khoản Pro đang hoạt động</label><div class="acc-row" style="border:0;padding:4px 0 0"><span>Mã kích hoạt</span><span>'+esc(act&&act.code||'')+'</span></div></div>'+perkList(false).replace('<ul class="ry-list">','<ul class="ry-list" style="margin-top:14px">')
     :'<div class="ry-sep">Mở khóa Pro</div>'+perkList(true).replace('<ul class="ry-list">','<ul class="ry-list" style="margin-top:10px">')
      +'<div class="ry-ticket"><label>🎟 Nhập mã kích hoạt</label><div class="acc-code"><input type="text" id="acc-code" placeholder="VD: TILO-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" data-a="act">Kích hoạt</button></div>'
      +'<p class="acc-msg" id="acc-msg"></p></div>';
-  var medal='<div class="ry-medal">'+(user.photoURL?'<img referrerpolicy="no-referrer" src="'+esc(user.photoURL)+'" alt="">':'<div>'+esc(displayName().charAt(0).toUpperCase())+'</div>')+(pro?window.Royal&&window.Royal.crown||'':'')+'</div>';
+  var medal='<div class="ry-medal">'+(user.photoURL?'<img referrerpolicy="no-referrer" src="'+esc(user.photoURL)+'" alt="">':'<div>'+esc(displayName().charAt(0).toUpperCase())+'</div>')+'</div>';
   var m=modal('<div style="text-align:center"><h3 class="ry-h" style="display:block">'+esc(displayName())+'</h3><div class="ry-sub" style="margin-bottom:6px">'+esc(user.email||'')+'</div>'
-   +'<span class="ry-pill '+(pro?'pro':'free')+'">'+(pro?'👑 Tài khoản Pro':'✨ Dùng thử')+'</span></div>'
+   +(pro?'<i class="acc-pro" style="font-size:13px;padding:6px 12px">PRO</i> <span style="font-weight:700;font-size:13px">Tài khoản Pro</span>':'<span class="ry-pill free">✨ Dùng thử</span>')+'</div>'
    +'<div class="ry-stat"><div>Đăng nhập bằng<b>Google</b></div><div>Đồng bộ gần nhất<b>'+esc(fmtTime(lastSync))+'</b></div></div>'
    +actHtml
    +'<div class="acc-act"><button type="button" data-a="sync">🔄 Đồng bộ ngay</button><button type="button" class="danger" data-a="del">🗑 Xóa tài khoản và dữ liệu</button></div>'
