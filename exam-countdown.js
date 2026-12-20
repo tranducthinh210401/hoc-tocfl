@@ -56,6 +56,17 @@ background:linear-gradient(135deg,color-mix(in srgb,var(--ec) 12%,var(--surface)
 .ex-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ex-chips button{all:unset;cursor:pointer;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;background:rgba(123,92,214,.12);color:#7b5cd6}\
 .ex-chips button:hover{background:rgba(123,92,214,.22)}\
 .ex-act{display:flex;gap:10px;margin-top:18px}.ex-act .ex-btn{flex:1;justify-content:center;--ec:#7b5cd6}.ex-act .ex-btn.ghost{background:transparent;color:var(--text-secondary);box-shadow:inset 0 0 0 1.5px var(--border-soft)}\
+.ex-cal{margin-top:6px;border-radius:18px;padding:10px 10px 8px;background:var(--surface-2,rgba(120,120,160,.06));border:1px solid var(--border-soft)}\
+.ex-ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.ex-ch b{font-size:15.5px;font-weight:800;text-transform:capitalize}\
+.ex-ch button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;font-weight:800;color:#7b5cd6;transition:background .15s,transform .15s}\
+.ex-ch button:hover{background:rgba(123,92,214,.14)}.ex-ch button:active{transform:scale(.88)}.ex-ch button[disabled]{opacity:.25;pointer-events:none}\
+.ex-gd{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.ex-gd.fx{animation:exMon .3s ease}@keyframes exMon{from{opacity:0;transform:translateX(var(--dx,12px))}}\
+.ex-wd{font-size:11px;font-weight:800;color:var(--text-tertiary);padding:4px 0}\
+.ex-gd button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:11px;display:grid;place-items:center;font-size:14.5px;font-weight:700;color:var(--text);transition:background .12s,transform .12s}\
+.ex-gd button:hover{background:rgba(123,92,214,.16);transform:scale(1.08)}\
+.ex-gd button.td{box-shadow:inset 0 0 0 1.5px #f2b84b}.ex-gd button.sel{background:linear-gradient(135deg,#9a7be8,#7b5cd6);color:#fff;box-shadow:0 3px 10px rgba(123,92,214,.5);animation:exSel .35s cubic-bezier(.2,1.6,.4,1)}\
+@keyframes exSel{0%{transform:scale(.6)}100%{transform:scale(1)}}.ex-gd button.dis{opacity:.28;pointer-events:none}.ex-gd button:focus-visible{outline:2px solid #7b5cd6}\
+.ex-pick{margin:8px 2px 0;font-size:13.5px;font-weight:700;color:#7b5cd6;min-height:20px}\
 @media(max-width:860px){.ex-in{grid-template-columns:auto 1fr;grid-template-areas:\'ic t\' \'u u\' \'s s\' \'bar bar\'}.ex-cta{grid-area:s}.ex-side{flex-direction:row;justify-content:space-between;align-items:center}.ex-units{justify-content:space-between}.ex-u{flex:1;min-width:0}.ex-u b{font-size:24px}.ex-u.big b{font-size:30px}.ex-btn{width:100%;justify-content:center}}\
 @media(prefers-reduced-motion:reduce){.ex-cd *,.ex-md,.ex-ov{animation:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -114,18 +125,41 @@ background:linear-gradient(135deg,color-mix(in srgb,var(--ec) 12%,var(--surface)
     var o = get(), today = new Date(), min = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
     var ov = document.createElement('div'); ov.className = 'ex-ov';
     ov.innerHTML = '<div class="ex-md" role="dialog" aria-modal="true" aria-label="Chọn ngày thi"><h3>🎯 Chọn ngày thi</h3><p>Ngày bạn dự định thi TOCFL. Có thể đổi bất cứ lúc nào.</p>' +
-      '<label for="ex-d">Ngày thi</label><input id="ex-d" type="date" min="' + min + '" value="' + (o ? o.d : '') + '">' +
+      '<label>Ngày thi</label><div class="ex-cal" id="ex-cal"><div class="ex-ch"><button type="button" data-m="-1" aria-label="Tháng trước">‹</button><b id="ex-mt"></b><button type="button" data-m="1" aria-label="Tháng sau">›</button></div><div class="ex-gd" id="ex-wd"></div><div class="ex-gd" id="ex-gd" role="grid"></div></div><div class="ex-pick" id="ex-pick" aria-live="polite"></div>' +
       '<div class="ex-chips" aria-label="Chọn nhanh"><button type="button" data-add="30">+30 ngày</button><button type="button" data-add="60">+60 ngày</button><button type="button" data-add="90">+90 ngày</button><button type="button" data-add="180">+6 tháng</button></div>' +
       '<label for="ex-l">Cấp độ dự thi (không bắt buộc)</label><select id="ex-l"><option value="">Chưa chọn</option>' + LV.map(function (l) { return '<option' + (o && o.lv === l ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select>' +
       '<div class="ex-act"><button type="button" class="ex-btn ghost" data-x="no">Hủy</button><button type="button" class="ex-btn" data-x="ok">Lưu ngày thi</button></div></div>';
     document.body.appendChild(ov); snd('open');
-    var inp = ov.querySelector('#ex-d'); setTimeout(function () { inp.focus(); }, 60);
+    var inp = { value: o && o.d >= min ? o.d : '', focus: function () {}, style: {} };
+    var base = inp.value ? new Date(+inp.value.slice(0, 4), +inp.value.slice(5, 7) - 1, 1) : new Date(today.getFullYear(), today.getMonth(), 1);
+    var MIN = new Date(today.getFullYear(), today.getMonth(), 1), WD = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    ov.querySelector('#ex-wd').innerHTML = WD.map(function (w) { return '<div class="ex-wd">' + w + '</div>'; }).join('');
+    function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function cal(dir) {
+      var y = base.getFullYear(), m = base.getMonth(), first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), h = '', i;
+      ov.querySelector('#ex-mt').textContent = 'Tháng ' + (m + 1) + ', ' + y;
+      ov.querySelector('[data-m="-1"]').disabled = base <= MIN;
+      for (i = 0; i < lead; i++) h += '<span></span>';
+      for (i = 1; i <= days; i++) { var k = y + '-' + pad(m + 1) + '-' + pad(i), c = (k < min ? 'dis ' : '') + (k === min ? 'td ' : '') + (k === inp.value ? 'sel' : '');
+        h += '<button type="button" class="' + c + '" data-day="' + k + '" aria-label="' + i + '/' + (m + 1) + '/' + y + '"' + (k === inp.value ? ' aria-pressed="true"' : '') + '>' + i + '</button>'; }
+      var g = ov.querySelector('#ex-gd'); g.innerHTML = h;
+      if (dir) { g.style.setProperty('--dx', dir * 14 + 'px'); g.classList.remove('fx'); void g.offsetWidth; g.classList.add('fx'); }
+      pick();
+    }
+    function pick() {
+      var el = ov.querySelector('#ex-pick'); if (!inp.value) { el.textContent = 'Chạm vào một ngày trong lịch'; return; }
+      var t = new Date(+inp.value.slice(0, 4), +inp.value.slice(5, 7) - 1, +inp.value.slice(8, 10)), n = Math.floor((target({ d: inp.value }) - Date.now()) / 864e5);
+      el.textContent = '📅 ' + ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][t.getDay()] + ', ' + pad(t.getDate()) + '/' + pad(t.getMonth() + 1) + '/' + t.getFullYear() + (n < 0 ? ' (hôm nay)' : ' · còn ' + n + ' ngày');
+    }
+    cal();
     function close() { ov.remove(); snd('close'); }
     ov.addEventListener('click', function (e) {
       if (e.target === ov || e.target.closest('[data-x="no"]')) return close();
-      var a = e.target.closest('[data-add]'); if (a) { var d = new Date(); d.setDate(d.getDate() + +a.dataset.add); inp.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); snd('tap'); return; }
+      var mv = e.target.closest('[data-m]'); if (mv) { base = new Date(base.getFullYear(), base.getMonth() + +mv.dataset.m, 1); cal(+mv.dataset.m); snd('tap'); return; }
+      var dy = e.target.closest('[data-day]'); if (dy) { inp.value = dy.dataset.day; cal(); snd('tap'); return; }
+      var a = e.target.closest('[data-add]'); if (a) { var d = new Date(); d.setDate(d.getDate() + +a.dataset.add); inp.value = ymd(d); base = new Date(d.getFullYear(), d.getMonth(), 1); cal(); snd('tap'); return; }
       if (e.target.closest('[data-x="ok"]')) {
-        if (!inp.value || inp.value < min) { inp.focus(); inp.style.borderColor = '#e5484d'; snd('bad'); return; }
+        if (!inp.value || inp.value < min) { var pk = ov.querySelector('#ex-pick'); pk.textContent = 'Hãy chọn một ngày trong lịch'; pk.style.color = '#e5484d'; snd('bad'); return; }
         card.dataset.since = ''; put({ d: inp.value, lv: ov.querySelector('#ex-l').value, s: Date.now() });
         close(); snd('sparkle');
       }
