@@ -332,10 +332,8 @@ async function showHome(){
   try{
     var m = await meta();
     var h = '';
-    Object.keys(m.lv || {}).sort(lvSort).forEach(function(l){
-      h += '<button type="button" class="td-lvcard" data-lv="' + esc(l) + '"><b>' + esc(l || 'Chưa gắn cấp độ') + '</b><span>' + m.lv[l].toLocaleString('vi-VN') + ' từ</span></button>';
-    });
-    $('#td-lvgrid').innerHTML = h || '<p class="td-faint">Chưa có dữ liệu cấp độ.</p>';
+    Object.keys(m.lv || {}).sort(lvSort).forEach(function(l){ h += lvCard(l, m.lv[l]); });
+    $('#td-lvgrid').innerHTML = (h ? lvNote() + h : '') || '<p class="td-faint">Chưa có dữ liệu cấp độ.</p>';
     var rows = await ownRows();
     var day = Math.floor(Date.now() / 864e5), r = rows[day % rows.length];
     if(r){
@@ -642,17 +640,22 @@ function toggleFav(w, py, vi){
   });
 }
 
-/* ---------- từ vựng theo cấp độ ---------- */
+/* ---------- từ vựng theo cấp độ (chỉ dành cho Pro) ---------- */
+function isPro(){ return !!(window.ACC_GATE && window.ACC_GATE.pro); }
+function lvCard(l, n){
+  var lock = !isPro();
+  return '<button type="button" class="td-lvcard' + (lock ? ' lock' : '') + '" data-lv="' + esc(l) + '"><b>' + esc(l || 'Chưa gắn cấp độ') + '</b><span>' + n.toLocaleString('vi-VN') + ' từ</span>' + (lock ? '<i class="td-lk" aria-hidden="true">🔒</i>' : '') + '</button>';
+}
+function lvNote(){ return isPro() ? '' : '<p class="td-lknote">🔒 Duyệt từ vựng theo cấp độ dành cho tài khoản <b>Pro</b>. Tra từ vẫn miễn phí.</p>'; }
 async function showLevels(){
   S.view = 'levels'; setNav('levels');
+  if(!isPro()) S.levelSel = null;   /* không Pro thì không vào được danh sách từ của cấp độ */
   if(S.levelSel === null){
     elMain.innerHTML = '<h2 class="td-h2">Từ vựng TOCFL</h2><div class="td-lvgrid" id="td-lvgrid">' + loading() + '</div>';
     try{
       var m = await meta(), h = '';
-      Object.keys(m.lv || {}).sort(lvSort).forEach(function(l){
-        h += '<button type="button" class="td-lvcard" data-lv="' + esc(l) + '"><b>' + esc(l || 'Chưa gắn cấp độ') + '</b><span>' + m.lv[l].toLocaleString('vi-VN') + ' từ</span></button>';
-      });
-      $('#td-lvgrid').innerHTML = h;
+      Object.keys(m.lv || {}).sort(lvSort).forEach(function(l){ h += lvCard(l, m.lv[l]); });
+      $('#td-lvgrid').innerHTML = lvNote() + h;
     }catch(e){ $('#td-lvgrid').innerHTML = errBox('levels'); }
     return;
   }
@@ -707,7 +710,7 @@ function onClick(ev){
     return;
   }
   if((b = t.closest('[data-q]'))){ doSearch(b.dataset.q); return; }
-  if((b = t.closest('[data-lv]'))){ S.levelSel = b.dataset.lv; S.levelPage = 0; S.levelPg = ''; showLevels(); if(S.view !== 'levels') setNav('levels'); window.scrollTo && root.scrollIntoView && root.scrollIntoView(); return; }
+  if((b = t.closest('[data-lv]'))){ if(!isPro()){ ev.preventDefault(); if(window.ACC_GATE) window.ACC_GATE.upsell('levels'); return; } S.levelSel = b.dataset.lv; S.levelPage = 0; S.levelPg = ''; showLevels(); if(S.view !== 'levels') setNav('levels'); window.scrollTo && root.scrollIntoView && root.scrollIntoView(); return; }
   if((b = t.closest('[data-open]'))){ openWord(b.dataset.open); return; }
   if((b = t.closest('#td-fpg [data-pg]'))){ S.pg = b.dataset.pg; doSearch(S.q, true); return; }
   if((b = t.closest('#td-lpg [data-pg]'))){ S.levelPg = b.dataset.pg; S.levelPage = 0; showLevels(); return; }

@@ -180,3 +180,8 @@ html body .td-sheet .td-btn.mw-addbtn:disabled{opacity:.6;}
 :root[data-theme="dark"] .td-sheet{--c:#ff9bb8;}
 .td-dh-btns{margin-top:10px;}
 html.td-lock .ta-fab{display:none!important;}
+
+.td-lvcard{position:relative}
+.td-lvcard.lock{opacity:.78}.td-lvcard.lock b,.td-lvcard.lock span{filter:saturate(.7)}
+.td-lk{position:absolute;right:12px;top:12px;font-style:normal;font-size:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.td-lknote{grid-column:1/-1;margin:0 0 4px;padding:10px 14px;border-radius:14px;font-size:13.5px;font-weight:600;background:color-mix(in srgb,#f2b84b 18%,var(--surface));border:1px solid color-mix(in srgb,#e8930c 35%,transparent);color:var(--text)}
