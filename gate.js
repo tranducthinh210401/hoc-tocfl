@@ -41,6 +41,7 @@ var WHY={
   reflex:['Luyện phản xạ dành cho Pro','Luyện phản xạ chỉ mở cho tài khoản Pro. Nâng cấp Pro để luyện dịch câu không giới hạn.'],
   video:['Học qua video dành cho Pro','Học qua video (dán link YouTube thành bài luyện nghe có pinyin, nghĩa Việt, lặp câu) chỉ mở cho tài khoản Pro. Nâng cấp Pro để tạo video không giới hạn.'],
   levels:['Từ vựng theo cấp độ dành cho Pro','Duyệt toàn bộ từ vựng theo cấp độ TOCFL chỉ mở cho tài khoản Pro. Tra từ trong từ điển vẫn miễn phí, không giới hạn.'],
+  pro:['Nâng cấp tài khoản Pro','Mở toàn bộ bài học và cấp độ, Học qua video, Luyện phản xạ, từ vựng theo cấp độ TOCFL và trò chuyện không giới hạn với Tilo.'],
   lona:['Trò chuyện với Tilo dành cho Pro','Tilo là gia sư AI trả lời từ vựng, ngữ pháp và sửa câu cho bạn. Nâng cấp tài khoản Pro để trò chuyện không giới hạn.']
 };
 var open=null;
