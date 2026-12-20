@@ -9,7 +9,7 @@ var FB='https://www.gstatic.com/firebasejs/10.14.1/';
 var ZALO='0939509695';
 
 /* Các khóa localStorage được đồng bộ */
-function synced(k){return /^(tv_flashcard_v1|tv_talk_v1|tv_dict_v1|td_fav_v1|td_hist_v1|wrCfg|ta_chat|ta_hist|hg-hide3|hg-mus|acc_study|acc_checkin|acc_state|acc_srs|acc_hoc|acc_mywords|acc_videos|hoctocfl-theme|hoctocfl-hanfont|vdCfg|[a-z]{2}-best)$/.test(k)}
+function synced(k){return /^(tv_flashcard_v1|tv_talk_v1|tv_dict_v1|td_fav_v1|td_hist_v1|wrCfg|ta_chat|ta_hist|hg-hide3|hg-mus|acc_study|acc_checkin|acc_gender|acc_state|acc_srs|acc_hoc|acc_mywords|acc_videos|hoctocfl-theme|hoctocfl-hanfont|vdCfg|[a-z]{2}-best)$/.test(k)}
 var BEST=/-best$/;
 var TKEY='tk_t';             /* mốc thời gian sửa cục bộ từng khóa */
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -319,21 +319,21 @@ function fmtDur(s){
   return s>0?'<1 phút':'0 phút';
 }
 var DAY_MIN=300;   /* một ngày được tính là "đã học" khi học từ 5 phút trở lên */
-/* Điểm danh: mỗi ngày bấm một lần là giữ chuỗi. Một ngày "có tính" khi đã điểm danh HOẶC học đủ 5 phút. */
+/* Điểm danh: mỗi ngày bấm một lần là giữ chuỗi (chỉ tính điểm danh, không tính thời gian học). */
 function ckMap(){try{return JSON.parse(lsGet('acc_checkin')||'{}')||{}}catch(e){return {}}}
-function dayActive(d){var k=dayKey(d);return !!ckMap()[k]||(studyMap()[k]||0)>=DAY_MIN}
+function dayActive(d){return !!ckMap()[dayKey(d)]}
 function streakInfo(){
   var sm=studyMap(),cm=ckMap(),i,d=new Date(),tk=dayKey(),lab=['CN','T2','T3','T4','T5','T6','T7'];
   var streak=0;d=new Date();if(!dayActive(d))d.setDate(d.getDate()-1);
   while(dayActive(d)){streak++;d.setDate(d.getDate()-1)}
-  var keys={};Object.keys(sm).forEach(function(k){if(sm[k]>=DAY_MIN)keys[k]=1});Object.keys(cm).forEach(function(k){if(cm[k])keys[k]=1});
+  var keys={};Object.keys(cm).forEach(function(k){if(cm[k])keys[k]=1});
   var ks=Object.keys(keys).sort(),best=0,run=0,prev=null;
   ks.forEach(function(k){var c=new Date(k+'T00:00:00');if(prev&&Math.round((c-prev)/864e5)===1)run++;else run=1;if(run>best)best=run;prev=c});
   best=Math.max(best,streak);
   var week=[];for(i=6;i>=0;i--){var dd=new Date();dd.setDate(dd.getDate()-i);var k2=dayKey(dd);
-    week.push({key:k2,lab:i===0?'Nay':lab[dd.getDay()],today:i===0,on:dayActive(dd),checked:!!cm[k2],study:(sm[k2]||0)>=DAY_MIN})}
+    week.push({key:k2,lab:i===0?'Nay':lab[dd.getDay()],today:i===0,on:dayActive(dd),checked:!!cm[k2]})}
   var ts=sm[tk]||0;
-  return {streak:streak,best:best,checked:!!cm[tk],studied:ts>=DAY_MIN,todaySec:ts,need:DAY_MIN,week:week,days:ks.length};
+  return {streak:streak,best:best,checked:!!cm[tk],todaySec:ts,week:week,days:ks.length};
 }
 function checkIn(){
   var m=ckMap(),k=dayKey();if(m[k])return false;
@@ -341,17 +341,18 @@ function checkIn(){
   try{document.dispatchEvent(new Event('acc-streak'))}catch(e){}
   return true;
 }
-window.ACC_STREAK={info:streakInfo,checkIn:checkIn,fmtDur:fmtDur};
+function gender(){var g=lsGet('acc_gender');return g==='m'||g==='f'?g:''}
+function setGender(g){if(g!=='m'&&g!=='f')return;rawSet.call(localStorage,'acc_gender',g);setT('acc_gender',Date.now());schedulePush();try{document.dispatchEvent(new Event('acc-streak'))}catch(e){}}
+window.ACC_STREAK={info:streakInfo,checkIn:checkIn,fmtDur:fmtDur,gender:gender,setGender:setGender};
 function showProg(){
   flushStudy();
   var m=studyMap(),i,total=0;
   Object.keys(m).forEach(function(k){total+=m[k]||0});
   var SI=streakInfo(),streak=SI.streak,best=SI.best;
   var days=Object.keys(m).filter(function(k){return m[k]>=DAY_MIN});
-  var today=m[dayKey()]||0,avg=days.length?total/days.length:0,doneToday=SI.checked||SI.studied;
+  var today=m[dayKey()]||0,avg=days.length?total/days.length:0,doneToday=SI.checked;
   var left=Math.max(0,DAY_MIN-today),pct=Math.min(100,Math.round(today*100/DAY_MIN));
-  var msg=doneToday?(SI.checked?'Hôm nay bạn đã điểm danh, giữ vững chuỗi nhé! 🎉':'Hôm nay bạn đã đủ 5 phút, giữ vững chuỗi nhé! 🎉')
-    :(streak>0?'Điểm danh hoặc học thêm '+fmtDur(left)+' để giữ chuỗi '+streak+' ngày':'Điểm danh hoặc học đủ 5 phút hôm nay để bắt đầu chuỗi mới');
+  var msg=doneToday?'Hôm nay bạn đã điểm danh, giữ vững chuỗi nhé! 🎉':(streak>0?'Hôm nay chưa điểm danh. Về Trang chủ bấm Điểm danh để giữ chuỗi '+streak+' ngày':'Về Trang chủ bấm Điểm danh để bắt đầu chuỗi mới');
   /* 7 ngày gần nhất: ngọn lửa nếu đủ 5 phút */
   var week='',max=1,list=[],lab=['CN','T2','T3','T4','T5','T6','T7'];
   for(i=6;i>=0;i--){var dd=new Date();dd.setDate(dd.getDate()-i);var s=m[dayKey(dd)]||0;list.push({d:dd,s:s,t:i===0});if(s>max)max=s}
@@ -370,7 +371,7 @@ function showProg(){
    +'<div class="acc-streak'+(streak>0?' live':'')+'"><div class="acc-fire">'+(streak>0?'🔥':'🕯️')+'</div><div class="acc-sn"><b>'+streak+'</b><span>ngày liên tiếp</span></div>'
    +'<div class="acc-sr"><small>Kỷ lục</small><b>'+best+'</b></div></div>'
    +'<div class="acc-week">'+week+'</div>'
-   +'<div class="acc-today"><div class="acc-tl"><span>Hôm nay</span><span>'+Math.min(5,Math.floor(today/60))+'/5 phút</span></div><div class="acc-pb"><i style="width:'+pct+'%"></i></div><p>'+msg+'</p></div>'
+   +'<div class="acc-today"><div class="acc-tl"><span>Hôm nay</span><span>Đã học '+fmtDur(today)+'</span></div><p>'+msg+'</p></div>'
    +'<div class="acc-stats">'
    +'<div class="acc-st"><b>'+fmtDur(total)+'</b><span>Tổng thời gian học</span></div>'
    +'<div class="acc-st"><b>'+days.length+'</b><span>Số ngày đã học (từ 5 phút)</span></div>'
@@ -379,7 +380,7 @@ function showProg(){
    +'<div class="acc-st"><b>'+thuoc+'</b><span>Từ đã thuộc</span></div>'
    +'<div class="acc-st"><b>'+best+'</b><span>Chuỗi dài nhất</span></div></div>'
    +'<h4 class="acc-h4">7 ngày gần nhất</h4><div class="acc-chart">'+bars+'</div>'
-   +'<p class="acc-note">Chuỗi tăng 1 mỗi ngày bạn <b>điểm danh</b> (ở Trang chủ) hoặc học đủ <b>5 phút</b>; bỏ lỡ một ngày là chuỗi về 0. Thời gian chỉ tính khi bạn đang học và có thao tác (bấm, gõ, chọn đáp án…) trong các chức năng học. Mở web mà không làm gì thì không tính.</p>');
+   +'<p class="acc-note">Chuỗi tăng 1 mỗi ngày bạn bấm <b>Điểm danh</b> ở Trang chủ; bỏ lỡ một ngày là chuỗi về 0. Thời gian chỉ tính khi bạn đang học và có thao tác (bấm, gõ, chọn đáp án…) trong các chức năng học. Mở web mà không làm gì thì không tính.</p>');
 }
 
 /* ---------- Đăng nhập / đăng xuất / xóa ---------- */
