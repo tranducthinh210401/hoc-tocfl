@@ -170,7 +170,7 @@ function fillExVi(){
 }
 function fontSel(){
   var v=(window.__getHanFont&&window.__getHanFont())||'serif';
-  return '<select class="han-font-sel sr-font" aria-label="Kiểu chữ Hán"><option value="serif"'+(v==='serif'?' selected':'')+'>字 Chữ Hán đẹp</option><option value="sans"'+(v==='sans'?' selected':'')+'>字 Giống đề TOCFL</option></select>';
+  return '<select class="han-font-sel sr-font" aria-label="Kiểu chữ Hán"><option value="serif"'+(v==='serif'?' selected':'')+'>字 Chữ Hán đẹp</option><option value="ming"'+(v==='ming'?' selected':'')+'>字 Giống đề TOCFL</option><option value="sans"'+(v==='sans'?' selected':'')+'>字 Hắc thể</option></select>';
 }
 function bindFont(){
   root.querySelectorAll('.sr-font').forEach(function(s){s.onchange=function(){if(window.__setHanFont)window.__setHanFont(s.value);s.blur()}});

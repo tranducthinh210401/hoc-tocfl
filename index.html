@@ -2506,7 +2506,7 @@ html.sb-collapsed .brand-logo{width:46px;height:46px;border-width:2px;border-rad
 #panel-flash .fc-rate .fc-rbtn.sw-on{transform:scale(1.04);box-shadow:0 0 0 3px rgba(var(--rc),.4);}
 @media (prefers-reduced-motion:reduce){#panel-flash .fc-stage.fc-enter{animation:none;}}
 </style>
-<script>/* áp dụng giao diện sáng/tối ngay từ đầu để không bị nháy */try{var _t=localStorage.getItem('hoctocfl-theme');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}try{if(localStorage.getItem('hoctocfl-hanfont')==='sans')document.documentElement.classList.add('han-sans');}catch(e){}</script>
+<script>/* áp dụng giao diện sáng/tối ngay từ đầu để không bị nháy */try{var _t=localStorage.getItem('hoctocfl-theme');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}try{var _hf=localStorage.getItem('hoctocfl-hanfont');if(_hf==='sans')document.documentElement.classList.add('han-sans');else if(_hf==='ming')document.documentElement.classList.add('han-ming');}catch(e){}</script>
 <script>/* Giữ màn hình nền công chúa, chưa hiện thanh bên/nội dung cho đến khi giao diện mới dựng xong */document.documentElement.classList.add('pr-boot');</script>
 <style id="pr-boot-css">
 html.pr-boot .sidebar,html.pr-boot .wrap,html.pr-boot .site-copyright,html.pr-boot #footerNote{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
@@ -3140,6 +3140,9 @@ html body #panel-reflex .toolbar{position:sticky;top:0;z-index:40;}
 </style>
 <style id="han-font-ui">
   html.han-sans{--han-font:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Heiti TC","Source Han Sans TC",sans-serif;}
+  /* Minh thể như đề TOCFL thật (新細明體): nét mảnh, có chân */
+  html.han-ming{--han-font:"PMingLiU","新細明體","MingLiU","細明體","Songti TC","Noto Serif TC",serif;}
+  html.han-ming .fc-han,html.han-ming .qz-han,html.han-ming .qz-opt .t.zh,html.han-ming .fc-example-han{font-weight:400!important;}
   select.han-font-sel{font-family:inherit;}
   html body .toolbar .sel-group select.han-font-sel{grid-column:1/-1;}
 </style>
@@ -10625,7 +10628,7 @@ kbBuild();initScene();idle();
 </script>
 <script src="dict.js?v=3" defer></script>
 <script src="firebase-config.js?v=2"></script>
-<script src="srs.js?v=9"></script>
+<script src="srs.js?v=10"></script>
 <script src="hoc.js?v=4"></script>
 <script src="tro-ly.js?v=20261220a" defer></script>
 <script src="tai-khoan.js?v=17" defer></script>
@@ -11004,8 +11007,8 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   var KEY='hoctocfl-hanfont', root=document.documentElement;
   var SANS=['"Microsoft JhengHei"','"微軟正黑體"','"PingFang TC"','"Noto Sans TC"','"Heiti TC"','"Source Han Sans TC"','sans-serif'];
   var SERIF_NAMES=/^(noto serif tc|hansans?erif|hanserif|pmingliu|mingliu|songti tc|songti sc|source han serif tc|新細明體|細明體)$/i;
-  function cur(){ return root.classList.contains('han-sans')?'sans':'serif'; }
-  window.__hanCanvasFont=function(){ return cur()==='sans' ? "'Microsoft JhengHei','PingFang TC','Noto Sans TC','Heiti TC',sans-serif" : '"Noto Serif TC","PMingLiU","Songti TC",serif'; };
+  function cur(){ return root.classList.contains('han-sans')?'sans':root.classList.contains('han-ming')?'ming':'serif'; }
+  window.__hanCanvasFont=function(){ var m=cur(); return m==='sans' ? "'Microsoft JhengHei','PingFang TC','Noto Sans TC','Heiti TC',sans-serif" : m==='ming' ? '"PMingLiU","新細明體","MingLiU","Songti TC","Noto Serif TC",serif' : '"Noto Serif TC","PMingLiU","Songti TC",serif'; };
 
   /* Sinh tự động luật ghi đè cho mọi chỗ đang gán chữ Hán kiểu Minh/Tống (chỉ có hiệu lực khi html có class han-sans) */
   function splitFam(v){ var out=[],d=0,q='',cur='';
@@ -11016,7 +11019,8 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
       if(ch===','&&d===0){out.push(cur.trim());cur='';continue;}
       cur+=ch;}
     if(cur.trim())out.push(cur.trim()); return out; }
-  function transform(fam){
+  var MING=['"PMingLiU"','"新細明體"','"MingLiU"','"細明體"','"Songti TC"','"Noto Serif TC"','serif'];
+  function transform(fam,REPL){REPL=REPL||SANS;
     var parts=splitFam(fam),res=[],ins=-1,had=false;
     parts.forEach(function(p){ var n=p.replace(/^["']|["']$/g,'');
       if(SERIF_NAMES.test(n)){ had=true; if(ins<0)ins=res.length; return; }
@@ -11026,12 +11030,12 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
     var tail=res.filter(function(p){return !/^sans-serif$/i.test(p);});
     var head=res.slice(0,ins<0?res.length:ins).filter(function(p){return !/^sans-serif$/i.test(p);});
     var after=tail.slice(head.length);
-    return head.concat(SANS.slice(0,-1),after,['sans-serif']).join(',');
+    var last=REPL[REPL.length-1];return head.concat(REPL.slice(0,-1),after,[last]).join(',');
   }
-  function prefixSel(sel){ sel=sel.trim();
-    if(/^html(?![\w-])/.test(sel)) return sel.replace(/^html/,'html.han-sans');
-    if(/^:root(?![\w-])/.test(sel)) return sel.replace(/^:root/,':root.han-sans');
-    return 'html.han-sans '+sel; }
+  function prefixSel(sel,cls){ sel=sel.trim();cls=cls||'han-sans';
+    if(/^html(?![\w-])/.test(sel)) return sel.replace(/^html/,'html.'+cls);
+    if(/^:root(?![\w-])/.test(sel)) return sel.replace(/^:root/,':root.'+cls);
+    return 'html.'+cls+' '+sel; }
   function splitSel(t){ var out=[],d=0,cur='',q='';
     for(var i=0;i<t.length;i++){var ch=t[i];
       if(q){cur+=ch;if(ch===q)q='';continue;}
@@ -11040,22 +11044,23 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
       if(ch===','&&d===0){out.push(cur);cur='';continue;}
       cur+=ch;}
     out.push(cur); return out; }
-  function walk(rules,out){
+  function walk(rules,out,mode){mode=mode||'sans';
     for(var i=0;i<rules.length;i++){ var r=rules[i];
       if(r.type===1){ var ff=r.style&&r.style.getPropertyValue('font-family');
-        if(ff){ var nf=transform(ff); if(nf) out.push(splitSel(r.selectorText).map(prefixSel).join(',')+'{font-family:'+nf+' !important}'); } }
-      else if(r.type===4||r.type===12){ var inner=[]; try{walk(r.cssRules,inner);}catch(e){}
+        if(ff){ var nf=transform(ff,mode==='ming'?MING:SANS); if(nf) out.push(splitSel(r.selectorText).map(function(x){return prefixSel(x,mode==='ming'?'han-ming':'han-sans')}).join(',')+'{font-family:'+nf+' !important}'); } }
+      else if(r.type===4||r.type===12){ var inner=[]; try{walk(r.cssRules,inner,mode);}catch(e){}
         if(inner.length) out.push((r.type===4?'@media '+r.conditionText:'@supports '+r.conditionText)+'{'+inner.join('')+'}'); } } }
   function buildOverrides(){
-    var out=[];
+    var out=[],outM=[];
     for(var i=0;i<document.styleSheets.length;i++){ var sh=document.styleSheets[i];
-      if(sh.ownerNode&&sh.ownerNode.id==='han-font-override') continue;
-      try{ walk(sh.cssRules,out); }catch(e){} }
-    var st=document.createElement('style'); st.id='han-font-override'; st.textContent=out.join('\n'); document.head.appendChild(st); }
+      if(sh.ownerNode&&/^han-font-override/.test(sh.ownerNode.id||'')) continue;
+      try{ walk(sh.cssRules,out,'sans'); walk(sh.cssRules,outM,'ming'); }catch(e){} }
+    var st=document.createElement('style'); st.id='han-font-override'; st.textContent=out.join('\n'); document.head.appendChild(st);
+    var sm=document.createElement('style'); sm.id='han-font-override-ming'; sm.textContent=outM.join('\n'); document.head.appendChild(sm); }
 
-  var LABEL={serif:'字 Chữ Hán đẹp',sans:'字 Giống đề TOCFL'};
+  var LABEL={serif:'字 Chữ Hán đẹp',ming:'字 Giống đề TOCFL',sans:'字 Hắc thể'};
   function apply(v,save){
-    root.classList.toggle('han-sans',v==='sans');
+    root.classList.toggle('han-sans',v==='sans');root.classList.toggle('han-ming',v==='ming');
     if(save){ try{localStorage.setItem(KEY,v);}catch(e){} }
     document.querySelectorAll('select.han-font-sel').forEach(function(s){ s.value=v; });
     if(v==='sans'&&document.fonts&&document.fonts.load){ try{document.fonts.load('16px "Noto Sans TC"','字');}catch(e){} }
@@ -11065,11 +11070,11 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
     document.querySelectorAll('.sel-group').forEach(function(g){
       if(!g.querySelector('select[id^="lessonFilter-"]')||g.querySelector('.han-font-sel')) return;
       var s=document.createElement('select'); s.className='han-font-sel'; s.setAttribute('aria-label','Kiểu chữ Hán');
-      ['serif','sans'].forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=LABEL[k]; s.appendChild(o); });
+      ['serif','ming','sans'].forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=LABEL[k]; s.appendChild(o); });
       s.value=cur();
       s.addEventListener('change',function(){ apply(s.value,true); s.blur(); });
       g.appendChild(s); }); }
-  window.__setHanFont=function(v){apply(v==='sans'?'sans':'serif',true)};window.__getHanFont=cur;
+  window.__setHanFont=function(v){apply(v==='sans'?'sans':v==='ming'?'ming':'serif',true)};window.__getHanFont=cur;
   function init(){ buildOverrides(); inject(); apply(cur(),false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
