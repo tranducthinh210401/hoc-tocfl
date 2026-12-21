@@ -1105,6 +1105,7 @@
   .sp-ta:focus{border:3px solid #1cb0f6;padding:15px 17px;}
   .sp-ta.ok{border-color:#58cc02;background:rgba(88,204,2,.08);} .sp-ta.bad{border-color:#ea2b2b;background:rgba(234,43,43,.07);animation:mtShake .35s;}
   .sp-ta:lang(zh-TW){font-family:var(--han-font);}
+  .snd-err{animation:sndErr .4s ease 2}@keyframes sndErr{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
   .sp-go{appearance:none;display:block;width:100%;margin-top:16px;height:56px;border:0;border-radius:999px;background:#58cc02;color:#fff;font:inherit;font-size:17px;font-weight:800;box-shadow:0 4px 0 #46a302;cursor:pointer;}
   .sp-go:active{transform:translateY(2px);box-shadow:0 2px 0 #46a302;}
   .sp-load{padding:36px 12px;text-align:center;font-weight:700;color:var(--text-secondary);}
@@ -4888,7 +4889,7 @@ function playMixed(segs, btn, opts){
     if(mixToken !== my) return;
     btn.classList.remove('playing'); btn.disabled = false;
     if(ok && opts.onEnd) opts.onEnd();
-    else if(!ok && !opts.silent) alert('Không phát được âm thanh. Kiểm tra kết nối Internet rồi thử lại.');
+    else if(!ok && !opts.silent){ btn.classList.add('snd-err'); setTimeout(() => btn.classList.remove('snd-err'), 1500); }
   };
   const net = seg => new Promise(res => {
     if(ttsDown) return res(false);
@@ -5027,7 +5028,7 @@ function playWord(han, btn, opts){
 function playWordTTS(han, btn, opts){
   opts = opts || {};
   if(currentAudio){
-    try{ currentAudio.pause(); }catch(e){}
+    try{ currentAudio.pause(); if(currentAudio.removeAttribute){ currentAudio.removeAttribute('src'); currentAudio.load(); } }catch(e){}
     if(currentBtn){ currentBtn.classList.remove('playing'); currentBtn.disabled = false; }
   }
   if(ttsDown && speakZh(han, btn, opts)) return;
@@ -5043,7 +5044,8 @@ function playWordTTS(han, btn, opts){
     ttsDown = true;
     if(speakZh(han, btn, opts)) return;
     btn.disabled = false; btn.classList.remove('playing');
-    if(!opts.silent) alert('Không phát được âm thanh. Kiểm tra kết nối Internet rồi thử lại.');
+    try{ if(opts.onEnd) opts.onEnd(); }catch(e){}
+    if(!opts.silent){ btn.classList.add('snd-err'); setTimeout(() => btn.classList.remove('snd-err'), 1500); }
   };
   audio.addEventListener('canplay', () => { if(currentAudio !== audio) return; btn.disabled = false; btn.classList.add('playing'); });
   audio.addEventListener('playing', () => { started = true; clearTimeout(timer); });
