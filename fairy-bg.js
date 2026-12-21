@@ -98,7 +98,7 @@
   function mkBird(init){var ltr=Math.random()<.5;return{x:init?rnd(0,W):(ltr?-60:W+60),y:rnd(H*.1,H*.45),dir:ltr?1:-1,v:rnd(26,48),ph:rnd(0,TAU),s:rnd(6,10)*scale,n:3+((Math.random()*4)|0),wob:rnd(0,TAU)};}
 
   function resize(){
-    var d=Math.min(window.devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;
+    var w=innerWidth,h=innerHeight,d=Math.min(window.devicePixelRatio||1,w*h>1.6e6?1:1.5);   /* màn hình lớn: giữ DPR 1 để đỡ tốn bộ nhớ đồ họa */
     if(w===W&&h===H&&d===D&&dark===isDark())return;
     W=w;H=h;D=d;dark=isDark();scale=clamp(Math.min(W,H)/700,.65,1.25);
     cv.width=st.width=Math.round(W*D);cv.height=st.height=Math.round(H*D);
@@ -276,6 +276,10 @@
   resize();c.setTransform(D,0,0,D,0,0);c.drawImage(st,0,0,W,H);
   root.classList.add('fb-on');
   addEventListener('resize',function(){resize()});
+  /* quay lại tab / từ cache: dựng lại nền (sửa trường hợp canvas bị trình duyệt xóa hoặc hỏng khi thiếu bộ nhớ đồ họa) */
+  function repair(){W=-1;resize();c.setTransform(D,0,0,D,0,0);c.drawImage(st,0,0,W,H);}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)repair()});
+  addEventListener('pageshow',function(e){if(e.persisted)repair()});
   if(window.MutationObserver)new MutationObserver(function(){resize()}).observe(root,{attributes:true,attributeFilter:['data-theme']});
   requestAnimationFrame(frame);
 })();
