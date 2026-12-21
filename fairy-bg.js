@@ -256,7 +256,7 @@
   var last=0,acc=0,run=true,base=1/(matchMedia&&matchMedia('(pointer:coarse)').matches?30:40),minDt=base,T=0,cost=8,lvl=0;
   function frame(now){
     requestAnimationFrame(frame);
-    if(!run||document.hidden)return;
+    if(!run||document.hidden||window.__LITE)return;   /* chế độ nhẹ: giữ nền tĩnh, không vẽ lại */
     var dt=(now-last)/1000;if(dt<minDt)return;last=now;if(dt>.1)dt=.1;T+=dt;
     if(dark!==isDark()||W!==innerWidth||H!==innerHeight)resize();
     var t0=performance.now();

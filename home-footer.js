@@ -45,7 +45,7 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--c,#6b8cff) 9%,var(--su
     '<li><button type="button" data-hf="top">Lên đầu trang ↑</button></li></ul></div></div>' +
     '<div class="hf-app"><b>📱 Dùng như một ứng dụng</b><span><b>iPhone / iPad (Safari):</b> bấm nút Chia sẻ → "Thêm vào Màn hình chính".<br><b>Android / máy tính (Chrome, Edge):</b> menu ⋮ → "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính". Từ vựng đã mở một lần vẫn xem được khi mất mạng.</span></div>' +
     '<p class="hf-src">Nguồn dữ liệu: nghĩa tiếng Việt, ví dụ và cấp độ do Tilo biên soạn theo giáo trình; từ điển dùng <a href="https://language.moe.gov.tw/" target="_blank" rel="noopener">《重編國語辭典修訂本》</a> (Bộ Giáo dục Đài Loan, CC BY-ND 3.0 TW) và <a href="https://cc-cedict.org/" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0). Web không phải trang chính thức của TOCFL hay Bộ Giáo dục Đài Loan.</p>' +
-    '<div class="hf-bot"><span>© 2026 Học TOCFL cùng Tilo</span><span>Tiến độ học được lưu theo tài khoản và đồng bộ giữa các thiết bị</span></div>';
+    '<div class="hf-bot"><span>© 2026 Học TOCFL cùng Tilo</span><button type="button" data-hf="lite" id="hf-lite"></button><span>Tiến độ học được lưu theo tài khoản và đồng bộ giữa các thiết bị</span></div>';
 
   function mount() {
     var home = document.getElementById('panel-home'); if (!home || home.querySelector('.hf')) return;
@@ -54,10 +54,14 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--c,#6b8cff) 9%,var(--su
       var b = e.target.closest('[data-hf-tab],[data-hf]'); if (!b) return;
       if (b.dataset.hfTab) { var t = document.querySelector('.tab-btn[data-tab="' + b.dataset.hfTab + '"]'); if (t) { t.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); } return; }
       var k = b.dataset.hf;
+      if (k === 'lite') { var P = window.PerfGuard; if (P) { P.set(!P.isLite()); litelbl(); } return; }
       if (k === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
       else if (k === 'login') { var A = window.ACC_API; if (A) { A.loggedIn() ? A.info() : A.login(); } }
       else if (k === 'pro') { var G = window.ACC_GATE; if (G && !G.pro) G.upsell('pro'); else if (G) { var A2 = window.ACC_API; A2 && A2.loggedIn() && A2.info(); } }
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  function litelbl() { var b = document.getElementById('hf-lite'), P = window.PerfGuard; if (b && P) b.textContent = P.isLite() ? '⚡ Chế độ nhẹ: đang bật (bấm để tắt)' : '⚡ Chế độ nhẹ: tắt (bấm để bật nếu máy giật)'; }
+  document.addEventListener('lite-change', litelbl);
+  function mount2() { mount(); litelbl(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount2); else mount2();
 })();
