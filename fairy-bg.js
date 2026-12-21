@@ -253,10 +253,13 @@
   addEventListener('pointermove',onMove,{passive:true});addEventListener('touchmove',onMove,{passive:true});
 
   /* ---------- vòng lặp ---------- */
-  var last=0,acc=0,run=true,base=1/(matchMedia&&matchMedia('(pointer:coarse)').matches?30:40),minDt=base,T=0,cost=8,lvl=0;
+  var hchk=0,onHome=true,last=0,acc=0,run=true,base=1/(matchMedia&&matchMedia('(pointer:coarse)').matches?30:40),minDt=base,T=0,cost=8,lvl=0;
   function frame(now){
     requestAnimationFrame(frame);
-    if(!run||document.hidden||window.__LITE)return;   /* chế độ nhẹ: giữ nền tĩnh, không vẽ lại */
+    if(!run||document.hidden||window.__LITE)return;
+    /* chỉ chuyển động ở Trang chủ; các chức năng học giữ nền tĩnh để nhẹ máy (đặc biệt khi học Flashcard/Quiz lâu) */
+    if(now-hchk>400){hchk=now;var hp=document.getElementById('panel-home');onHome=!hp||hp.classList.contains('active')||hp.offsetParent!==null;}
+    if(!onHome)return;   /* chế độ nhẹ: giữ nền tĩnh, không vẽ lại */
     var dt=(now-last)/1000;if(dt<minDt)return;last=now;if(dt>.1)dt=.1;T+=dt;
     if(dark!==isDark()||W!==innerWidth||H!==innerHeight)resize();
     var t0=performance.now();
