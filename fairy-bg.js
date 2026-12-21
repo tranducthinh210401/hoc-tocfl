@@ -253,19 +253,25 @@
   addEventListener('pointermove',onMove,{passive:true});addEventListener('touchmove',onMove,{passive:true});
 
   /* ---------- vòng lặp ---------- */
-  var last=0,acc=0,run=true,minDt=1/(matchMedia&&matchMedia('(pointer:coarse)').matches?30:40),T=0;
+  var last=0,acc=0,run=true,base=1/(matchMedia&&matchMedia('(pointer:coarse)').matches?30:40),minDt=base,T=0,cost=8,lvl=0;
   function frame(now){
     requestAnimationFrame(frame);
     if(!run||document.hidden)return;
     var dt=(now-last)/1000;if(dt<minDt)return;last=now;if(dt>.1)dt=.1;T+=dt;
     if(dark!==isDark()||W!==innerWidth||H!==innerHeight)resize();
+    var t0=performance.now();
     c.setTransform(D,0,0,D,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+    c.clearRect(0,0,W,H);   /* xóa sạch khung trước, tránh vệt mờ chồng lên nhau */
     c.drawImage(st,0,0,W,H);
-    if(dark)drawAurora(T);
+    if(lvl<2&&dark)drawAurora(T);
     drawSunMoon(T);drawStars(T);drawClouds(dt);
-    if(!dark)drawAurora(T);
-    drawBirds(T,dt);drawShoot(T,dt);drawFireworks(T,dt);drawDragon(T,dt);
-    drawLanterns(T,dt);drawFlies(T,dt);drawPetals(T,dt);drawFairy(T,dt);drawTrail(T,dt);
+    if(lvl<2&&!dark)drawAurora(T);
+    drawBirds(T,dt);drawShoot(T,dt);if(lvl<2)drawFireworks(T,dt);drawDragon(T,dt);
+    drawLanterns(T,dt);drawFlies(T,dt);drawPetals(T,dt);drawFairy(T,dt);if(lvl<2)drawTrail(T,dt);
+    /* tự giảm chất lượng nếu máy yếu: đo thời gian vẽ trung bình */
+    cost=cost*.92+(performance.now()-t0)*.08;
+    if(lvl<1&&cost>9){lvl=1;minDt=1/30;}
+    else if(lvl<2&&cost>15){lvl=2;minDt=1/24;}
   }
   resize();c.setTransform(D,0,0,D,0,0);c.drawImage(st,0,0,W,H);
   root.classList.add('fb-on');
