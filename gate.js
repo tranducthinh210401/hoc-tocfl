@@ -1,6 +1,6 @@
 /* Khóa nội dung theo tài khoản Pro — © 2026 Học TOCFL cùng Thịnh & Loan
    Chạy ngay sau data.js: tài khoản Pro thì nạp thêm data-pro.js (từ vựng các bài khóa).
-   Quy tắc: Đương Đại 1/2/3 (A1, A2, B1) chỉ mở 5 bài đầu · Novice 1–2 và Ngữ pháp mở hết · Level 1–5, TOCFL Band A đầy đủ (BA), Luyện phản xạ và Tilo cần Pro. */
+   Quy tắc: Đương Đại 1–6 (A1, A2, B1, B2, C1, C2) chỉ mở 5 bài đầu · Novice 1–2 và Ngữ pháp mở hết · Level 1–5, TOCFL Band A đầy đủ (BA), Luyện phản xạ và Tilo cần Pro. */
 (function(){
 'use strict';
 var ZALO='0939509695',FREE_LESSONS=5;
@@ -10,7 +10,7 @@ function bookLocked(b){return /^(L[1-5]|BA)$/.test(b)}
 function lessonLocked(l){
   var b=bookOf(l);
   if(bookLocked(b))return true;
-  if(b==='A1'||b==='A2'||b==='B1'){var m=(l||'').match(/BÀI\s*(\d+)/);return !!m&&parseInt(m[1],10)>FREE_LESSONS}
+  if(/^(A1|A2|B1|B2|C1|C2)$/.test(b)){var m=(l||'').match(/BÀI\s*(\d+)/);return !!m&&parseInt(m[1],10)>FREE_LESSONS}
   return false;
 }
 var G=window.ACC_GATE={
@@ -21,7 +21,7 @@ var G=window.ACC_GATE={
 };
 /* Dữ liệu chia 2 phần: data.js (miễn phí) luôn tải; data-pro.js (bài khóa) chỉ tải khi là tài khoản Pro.
    Nhờ vậy người dùng thường tải ít hơn nhiều, trang mở nhanh hơn. Viết bằng document.write để chạy xong trước các script chính. */
-if(pro){document.write('<script src="data-pro.js?v=5"><\/script>')}
+if(pro){document.write('<script src="data-pro.js?v=6"><\/script>')}
 
 /* ---------- Hộp thoại mời nâng cấp ---------- */
 var css='\

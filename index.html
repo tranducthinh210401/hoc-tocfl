@@ -4533,9 +4533,9 @@ window.TVPos = (function(){
   return {get, MAP};
 })();
 </script>
-<script src="data.js?v=20261215a"></script>
+<script src="data.js?v=20261227a"></script>
 <script src="perf-guard.js?v=2"></script>
-<script src="gate.js?v=9"></script>
+<script src="gate.js?v=20261227a"></script>
 <script src="sfx.js?v=5"></script>
 <script src="fc-done-fx.js?v=1"></script>
 <script src="ui-fx.js?v=1"></script>
@@ -4707,7 +4707,7 @@ function buildMeaningMatcher(nghia){
   };
 }
 
-const BOOK_LABEL = {MY:'⭐ Từ của tôi (tự thêm)', A1:'Đương Đại 1 | 當代中文課程 1', A2:'Đương Đại 2 | 當代中文課程 2', B1:'Đương Đại 3 | 當代中文課程 3', GP:'Ngữ Pháp', N1:'準備級一級(Novice 1)', N2:'準備級二級(Novice 2)', L1:'入門級(Level 1)', L2:'基礎級(Level 2)', L3:'進階級(Level 3)', L4:'高階級(Level 4)', L5:'流利級(Level 5)', BA:'TOCFL Band A đầy đủ'};
+const BOOK_LABEL = {MY:'⭐ Từ của tôi (tự thêm)', A1:'Đương Đại 1 | 當代中文課程 1', A2:'Đương Đại 2 | 當代中文課程 2', B1:'Đương Đại 3 | 當代中文課程 3', B2:'Đương Đại 4 | 當代中文課程 4', C1:'Đương Đại 5 | 當代中文課程 5', C2:'Đương Đại 6 | 當代中文課程 6', GP:'Ngữ Pháp', N1:'準備級一級(Novice 1)', N2:'準備級二級(Novice 2)', L1:'入門級(Level 1)', L2:'基礎級(Level 2)', L3:'進階級(Level 3)', L4:'高階級(Level 4)', L5:'流利級(Level 5)', BA:'TOCFL Band A đầy đủ'};
 /* Các cấp độ TOCFL: chưa có bài học, bổ sung sau bằng cách thêm {"type":"lesson","title":"[N1] 📖 BÀI 1: ..."} vào DATA */
 const EXTRA_BOOKS = ['N1','N2','L1','L2','L3','L4','L5','MY'];
 function bookOf(l){ const m = (l||'').match(/^\[([^\]]+)\]/); return m ? m[1] : ''; }
