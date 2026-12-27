@@ -9632,6 +9632,7 @@ document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>
 kbBuild();initScene();idle();
 })();
 </script>
+<script src="talks-dd.js?v=1"></script>
 <script>
 /* ============ TAB: Hội thoại ============ */
 (function(){
@@ -9724,7 +9725,7 @@ kbBuild();initScene();idle();
     dt.innerHTML = d ? '<span class="tk-dn">' + esc(parts[0]) + '</span>' + (parts[1] ? '<h3>' + esc(parts.slice(1).join(' – ')) + '</h3>' : '') : '';
     if(!d){
       renderQuiz();
-      box.innerHTML = '<div class="tk-empty"><b>Bài này chưa có hội thoại</b>Hãy chọn bài khác ở thanh phía trên (Đương Đại 1 → Bài 1–15 và Đương Đại 2 → Bài 1–15 đã có hội thoại).</div>';
+      box.innerHTML = '<div class="tk-empty"><b>Bài này chưa có hội thoại</b>Hãy chọn bài khác ở thanh phía trên (Đương Đại 1 đến 6 đã có hội thoại).</div>';
       return;
     }
     const spk = [];
@@ -10163,7 +10164,7 @@ kbBuild();initScene();idle();
     $('dc-sum').hidden = true;
     const box = $('dc-list');
     if(!items.length){
-      box.innerHTML = '<div class="dc-empty"><b>Bài này chưa có hội thoại</b>Hãy chọn bài khác ở thanh phía trên (Đương Đại 1 và Đương Đại 2 đã có hội thoại).</div>';
+      box.innerHTML = '<div class="dc-empty"><b>Bài này chưa có hội thoại</b>Hãy chọn bài khác ở thanh phía trên (Đương Đại 1 đến 6 đã có hội thoại).</div>';
       nodes = [];
     } else {
       box.innerHTML = items.map((_, i) => itemHtml(i)).join('');
