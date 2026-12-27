@@ -45,11 +45,12 @@ function restore(){
           fire(e.bookSel);
           var lessonBad=st.lesson&&st.lesson.charAt(0)!=='@'&&G&&G.locked&&G.locked(st.lesson);
           if(st.lesson&&!lessonBad){e.selectEl.value=st.lesson;if(e.selectEl.value===st.lesson)fire(e.selectEl)}
-          if(st.part&&e.partSel&&st.part!==(typeof PART!=='undefined'?PART:'all')){e.partSel.value=st.part;if(e.partSel.value===st.part)fire(e.partSel)}
+          /* số từ đã chọn: 'all' | 'N' | 'N:bắtĐầu' (giá trị 'first'/'second' kiểu cũ thì bỏ qua) */
+          if(st.part&&e.partSel&&/^\d+(:\d+)?$/.test(st.part)&&typeof PART!=='undefined'&&st.part!==PART){PART=st.part;refreshParts();fire(e.partSel)}
         }
       }
     }
-    /* Luôn mở ở Trang chủ: không khôi phục chức năng (tab) đang mở lần trước; chỉ nhớ giáo trình, bài, nửa bài và thẻ Flashcard */
+    /* Luôn mở ở Trang chủ: không khôi phục chức năng (tab) đang mở lần trước; chỉ nhớ giáo trình, bài, số từ mỗi lượt và thẻ Flashcard */
   }catch(err){}
   restored=true;
 }

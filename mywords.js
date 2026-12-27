@@ -58,10 +58,6 @@ function delList(id){S.lists.forEach(function(l){if(l.id===id){l.x=1;l.u=Date.no
 function refresh(){
   inject();
   try{
-    PART_OF; var g={};DATA.forEach(function(d){if(d.type==='word'&&/^\[MY\]/.test(d.lesson))(g[d.lesson]=g[d.lesson]||[]).push(d)});
-    Object.keys(g).forEach(function(k){var a=g[k],h=Math.ceil(a.length/2);a.forEach(function(d,i){PART_OF.set(d,i<h?'first':'second')})});
-  }catch(e){}
-  try{
     LESSON_SYNC.forEach(function(e){
       if(e.bookSel.value!==BOOK)return;
       var keep=e.selectEl.value;e.fill(BOOK);
