@@ -3192,6 +3192,8 @@ html body .toolbar .tb-brand b em,html body .tb-brand b em{font-size:16px!import
 <style id="fc-xmas-css">
 /* ===== Flashcard: canvas chuyển động chủ đề phòng công chúa (mặt trước + mặt sau) ===== */
 #panel-flash .fc-face{isolation:isolate;overflow:hidden;}
+/* mặt sau phải cuộn được khi nội dung dài (dòng trên từng làm mất thanh cuộn) */
+#panel-flash .fc-face.fc-back{overflow-x:hidden;overflow-y:auto;}
 #panel-flash .fc-face > canvas.fc-xmas{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit;display:block;}
 </style>
 <style id="princess-css">
@@ -5330,10 +5332,12 @@ function playWordTTS(han, btn, opts){
     });
   }
   function setBack(it){
+    /* sang từ mới thì cuộn mặt sau về đầu */
+    const bk = card.querySelector('.fc-back'); bk.scrollTop = 0; const bg = bk.querySelector('canvas.fc-xmas'); if(bg) bg.style.transform = '';
     elPin.textContent = it.pinyin || '';
     elNghia.textContent = it.displayMeaning || it.nghia || '';
     const level = $('fc-tocfl');
-    const bookLv = ((it.lesson || '').match(/^\s*\[([AB]\d)\]/) || [])[1] || '';
+    const bookLv = ((it.lesson || '').match(/^\s*\[([ABC]\d)\]/) || [])[1] || '';
     level.textContent = bookLv || '—';
     level.classList.toggle('missing', !bookLv);
     level.title = bookLv ? 'Từ vựng thuộc quyển ' + bookLv : '';
@@ -11429,6 +11433,8 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   /* ---------- vòng lặp: chỉ vẽ khi tab Flashcard hiện, ưu tiên mặt đang xem ---------- */
   var last=performance.now(),flipAt=0,t0=last,raf=0;
   new MutationObserver(function(){flipAt=performance.now();}).observe(card,{attributes:true,attributeFilter:['class']});
+  /* giữ nền mặt sau đứng yên khi cuộn nội dung */
+  faces[1].addEventListener('scroll',function(){scenes[1].cv.style.transform='translateY('+faces[1].scrollTop+'px)';},{passive:true});
   function frame(now){
     raf=requestAnimationFrame(frame);
     var dt=Math.min(.05,(now-last)/1000);last=now;
