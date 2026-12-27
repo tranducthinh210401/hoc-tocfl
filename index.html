@@ -4541,7 +4541,7 @@ window.TVPos = (function(){
 <script src="sfx.js?v=5"></script>
 <script src="fc-done-fx.js?v=1"></script>
 <script src="ui-fx.js?v=1"></script>
-<script src="canvas-gc.js?v=1"></script>
+<script src="canvas-gc.js?v=2"></script>
 <script src="home-footer.js?v=3"></script>
 <script src="state.js?v=20261227b"></script>
 <script src="mywords.js?v=20261227b"></script>
@@ -4752,12 +4752,12 @@ function refreshParts(){
     const start = r.start < total ? r.start : 0, end = Math.min(total, start + r.size);
     sel.innerHTML = '';
     const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
-    add('all', 'Toàn bộ (' + total + ' từ)');
+    add('all', 'Toàn bộ (' + total + ')');   /* ngắn để không bị cắt chữ trên điện thoại */
     PART_PRESETS.forEach(n => { if(n < total || String(n) === PART) add(String(n), n + ' từ'); });
     if(PART !== 'all'){
       let cur = Array.from(sel.options).find(o => o.value === PART);
       if(!cur){ add(PART, ''); cur = sel.options[sel.options.length - 1]; }
-      cur.textContent = r.size + ' từ (' + (total ? start + 1 : 0) + '–' + end + '/' + total + ')';
+      cur.textContent = r.size + ' từ (' + (total ? start + 1 : 0) + '–' + end + ')';
       if(r.size < total) add('next', end < total ? '▶ Đợt tiếp theo' : '↺ Về đợt đầu');
     }
     add('custom', '✎ Nhập số khác…');
@@ -5419,7 +5419,7 @@ function playWordTTS(han, btn, opts){
       renderMeta();
       return;
     }
-    elHint.textContent = 'Nhấn hoặc Space để lật';
+    elHint.textContent = matchMedia('(pointer:coarse)').matches ? 'Chạm để lật' : 'Nhấn hoặc Space để lật';
     elHan.textContent = it.han;
     elHan.classList.toggle('long', (it.han || '').length > 5);
     fitHanSoon();
@@ -10692,7 +10692,7 @@ kbBuild();initScene();idle();
 <script src="firebase-config.js?v=2"></script>
 <script src="srs.js?v=10"></script>
 <script src="hoc.js?v=4"></script>
-<script src="tro-ly.js?v=20261220a" defer></script>
+<script src="tro-ly.js?v=20261227a" defer></script>
 <script src="tai-khoan.js?v=23" defer></script>
 <script src="streak.js?v=5" defer></script>
 <script src="exam-countdown.js?v=7" defer></script>

@@ -14,11 +14,14 @@
   }, { rootMargin: '200px' }) : null;
   function shrink(cv) {
     if (cv.width <= 2 || !cv.isConnected) return;
-    cv.dataset.gw = cv.width; cv.dataset.gh = cv.height; cv.width = 1; cv.height = 1;
+    cv.dataset.gw = cv.width; cv.dataset.gh = cv.height;
+    var c = cv.getContext('2d'); if (c && c.getTransform) cv._tf = c.getTransform();   /* đổi kích thước canvas sẽ xóa tỉ lệ vẽ, phải nhớ lại */
+    cv.width = 1; cv.height = 1;
   }
   function restore(cv) {
     if (!cv.dataset.gw || cv.width > 2) return;
-    cv.width = +cv.dataset.gw; cv.height = +cv.dataset.gh; delete cv.dataset.gw; delete cv.dataset.gh;
+    cv.width = +cv.dataset.gw; cv.height = +cv.dataset.gh;
+    if (cv._tf) cv.getContext('2d').setTransform(cv._tf); delete cv.dataset.gw; delete cv.dataset.gh;
   }
   function watch(root) {
     if (!io) return;
