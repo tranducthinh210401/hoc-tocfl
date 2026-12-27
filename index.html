@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <title>Học TOCFL cùng Tilo</title>
 <meta name="description" content="Học tiếng Trung Đài Loan và luyện thi TOCFL miễn phí: flashcard, ôn tập ngắt quãng, từ điển Tilo, luyện nghe qua video, hội thoại, trò chơi từ vựng và trợ lý AI Tilo.">
 <meta name="theme-color" content="#eaf0ff" media="(prefers-color-scheme: light)">
@@ -3149,8 +3150,8 @@ html body #panel-reflex .toolbar{position:sticky;top:0;z-index:40;}
 </style>
 <style id="han-font-ui">
   html.han-sans{--han-font:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Heiti TC","Source Han Sans TC",sans-serif;}
-  /* Minh thể như đề TOCFL thật (新細明體): nét mảnh, có chân */
-  html.han-ming{--han-font:"PMingLiU","新細明體","MingLiU","細明體","Songti TC","Noto Serif TC",serif;}
+  /* Khải thể như đề TOCFL (標楷體); máy không có thì dùng LXGW WenKai TC tải từ Google Fonts */
+  html.han-ming{--han-font:"DFKai-SB","標楷體","BiauKai","BiauKaiTC","LXGW WenKai TC","Kaiti TC","STKaiti",serif;}
   html.han-ming .fc-han,html.han-ming .qz-han,html.han-ming .qz-opt .t.zh,html.han-ming .fc-example-han{font-weight:400!important;}
   select.han-font-sel{font-family:inherit;}
   html body .toolbar .sel-group select.han-font-sel{grid-column:1/-1;}
@@ -4533,7 +4534,7 @@ window.TVPos = (function(){
 })();
 </script>
 <script src="data.js?v=20261215a"></script>
-<script src="perf-guard.js?v=1"></script>
+<script src="perf-guard.js?v=2"></script>
 <script src="gate.js?v=9"></script>
 <script src="sfx.js?v=4"></script>
 <script src="fc-done-fx.js?v=1"></script>
@@ -11038,7 +11039,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   var SANS=['"Microsoft JhengHei"','"微軟正黑體"','"PingFang TC"','"Noto Sans TC"','"Heiti TC"','"Source Han Sans TC"','sans-serif'];
   var SERIF_NAMES=/^(noto serif tc|hansans?erif|hanserif|pmingliu|mingliu|songti tc|songti sc|source han serif tc|新細明體|細明體)$/i;
   function cur(){ return root.classList.contains('han-sans')?'sans':root.classList.contains('han-ming')?'ming':'serif'; }
-  window.__hanCanvasFont=function(){ var m=cur(); return m==='sans' ? "'Microsoft JhengHei','PingFang TC','Noto Sans TC','Heiti TC',sans-serif" : m==='ming' ? '"PMingLiU","新細明體","MingLiU","Songti TC","Noto Serif TC",serif' : '"Noto Serif TC","PMingLiU","Songti TC",serif'; };
+  window.__hanCanvasFont=function(){ var m=cur(); return m==='sans' ? "'Microsoft JhengHei','PingFang TC','Noto Sans TC','Heiti TC',sans-serif" : m==='ming' ? '"DFKai-SB","標楷體","BiauKai","BiauKaiTC","LXGW WenKai TC","Kaiti TC","STKaiti",serif' : '"Noto Serif TC","PMingLiU","Songti TC",serif'; };
 
   /* Sinh tự động luật ghi đè cho mọi chỗ đang gán chữ Hán kiểu Minh/Tống (chỉ có hiệu lực khi html có class han-sans) */
   function splitFam(v){ var out=[],d=0,q='',cur='';
@@ -11049,7 +11050,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
       if(ch===','&&d===0){out.push(cur.trim());cur='';continue;}
       cur+=ch;}
     if(cur.trim())out.push(cur.trim()); return out; }
-  var MING=['"PMingLiU"','"新細明體"','"MingLiU"','"細明體"','"Songti TC"','"Noto Serif TC"','serif'];
+  var MING=['"DFKai-SB"','"標楷體"','"BiauKai"','"BiauKaiTC"','"LXGW WenKai TC"','"Kaiti TC"','"STKaiti"','serif'];
   function transform(fam,REPL){REPL=REPL||SANS;
     var parts=splitFam(fam),res=[],ins=-1,had=false;
     parts.forEach(function(p){ var n=p.replace(/^["']|["']$/g,'');
@@ -11277,7 +11278,7 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   }
   function buildStatic(s,dk){
     var L=s.L,W=s.cv.width,H=s.cv.height,d=W/L.w;
-    var o=document.createElement('canvas');o.width=W;o.height=H;var c=o.getContext('2d');c.setTransform(d,0,0,d,0,0);
+    var o=document.createElement('canvas');o.width=W;o.height=H;var c=o.getContext('2d',{willReadFrequently:true});c.setTransform(d,0,0,d,0,0);
     wall(c,L,dk,s.kind);
     if(s.kind===0){
       drape(c,L,0,1,dk);drape(c,L,L.w,-1,dk);valance(c,L,dk);
@@ -11417,7 +11418,10 @@ $("#ex-resNo").onclick=()=>{ clear(); $("#ex-resume").classList.add("xhide"); };
   }
   function render(s,t,dt){
     if(!resize(s))return;
-    var dk=isDark();s.ctx.clearRect(0,0,s.w,s.h);s.ctx.drawImage(s.bg,0,0,s.w,s.h);
+    var dk=isDark();
+    /* trình duyệt có thể xóa lớp nền khi thiếu bộ nhớ đồ họa: kiểm tra mỗi giây, mất thì vẽ lại */
+    if(t-(s.chk||0)>1){s.chk=t;if(!s.bg.getContext('2d').getImageData(1,1,1,1).data[3])buildStatic(s,dk);}
+    s.ctx.clearRect(0,0,s.w,s.h);s.ctx.drawImage(s.bg,0,0,s.w,s.h);
     if(s.kind===0)drawFront(s,t,dt,dk);else drawBack(s,t,dt,dk);
   }
 
